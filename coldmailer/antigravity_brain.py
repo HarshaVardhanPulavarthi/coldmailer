@@ -375,7 +375,7 @@ Examples:
 - Seeking FT Quant Dev/SDE Role | IIT Hyderabad 2027 | Morgan Stanley Intern
 (If Notes/Context explicitly asks for an internship instead of full-time, replace "FT" and "Role" with "Internship" and include the months free.)
 
-BODY (keep this EXACT structure, 120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise):
+BODY (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise; adapt the transition phrasing to `recipient_type` so emails don't all look identical):
 
 {greeting_line}
 
@@ -383,7 +383,12 @@ BODY (keep this EXACT structure, 120-{email_cfg.max_word_count_initial} words, s
 
 I'm Chinmayee, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10% of the branch), looking for full-time opportunities at {company} starting 2027.
 
-Some things I've worked on:
+Adapt the lead-in & emphasis to `recipient_type` (inferred from Notes/Context and Email):
+- If `engineer` / EM / tech lead: use a crisp lead-in like "Relevant systems I've built:" and highlight concrete architecture/performance numbers.
+- If `founder` / CEO / CTO: use an ownership-focused lead-in like "Here's what I've shipped recently:" and emphasize speed & end-to-end impact.
+- If `recruiter` / HR / `careers mail`: use a clear lead-in like "Highlights from my background:" and emphasize role fit & 2027 availability.
+
+Bullets (always include Morgan Stanley first + 2 matched projects):
 - At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting processing time from **20 minutes to 1** and **saving ~10 engineer hours each day**.
 - {{Project 1 point written naturally in first person ("I built..."), bolding key tech/metric phrase}}
 - {{Project 2 point written naturally in first person ("I built..." / "I used..."), bolding key tech/metric phrase}}
