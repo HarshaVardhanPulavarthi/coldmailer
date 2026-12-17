@@ -276,7 +276,7 @@ def plan_initial_email(
             },
             "subject": {
                 "type": "string",
-                "description": "Exact format: 'Seeking FT <1-2 roles> Role | IIT Hyderabad 2027 | Morgan Stanley Intern' (e.g., 'Seeking FT SDE/ML Role | IIT Hyderabad 2027 | Morgan Stanley Intern'). No project names.",
+                "description": "Exact format: 'Seeking <1-2 roles> (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern' (e.g., 'Seeking SDE/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern'). No project names.",
             },
             "body": {
                 "type": "string",
@@ -368,12 +368,12 @@ Research & Accuracy Rules (CRITICAL):
 
 SUBJECT:
 Follow this EXACT format (use 1-2 roles that best fit {company}; NO project names):
-Seeking FT {{1-2 roles}} Role | IIT Hyderabad 2027 | Morgan Stanley Intern
+Seeking {{1-2 roles}} (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
 Examples:
-- Seeking FT SDE/ML Role | IIT Hyderabad 2027 | Morgan Stanley Intern
-- Seeking FT AI/ML Role | IIT Hyderabad 2027 | Morgan Stanley Intern
-- Seeking FT Quant Dev/SDE Role | IIT Hyderabad 2027 | Morgan Stanley Intern
-(If Notes/Context explicitly asks for an internship instead of full-time, replace "FT" and "Role" with "Internship" and include the months free.)
+- Seeking SDE/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
+- Seeking AI/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
+- Seeking Quant Dev/SDE (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
+(If Notes/Context explicitly asks for FT-only or 2m summer intern, adjust accordingly.)
 
 BODY (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise; adapt the transition phrasing to `recipient_type` so emails don't all look identical):
 
@@ -381,7 +381,7 @@ BODY (120-{email_cfg.max_word_count_initial} words, simple natural English, NO e
 
 {{1-2 sentences naming a specific team, product launch, or engineering problem at {company} and how they solve it, followed by a natural link to ONE concrete thing Chinmayee built (example tone: "Bloomberg's Company Financials team in Pune turns company filings into data using AI/ML, which caught my attention: I've worked with Kafka and LLMs to turn messy requests into structured, reliable actions.").}}
 
-I'm Chinmayee, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10% of the branch), looking for full-time opportunities at {company} starting 2027.
+I'm Chinmayee, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10% of the branch), looking for full-time or 6-month intern-to-hire opportunities at {company} starting 2027.
 
 Adapt the lead-in & emphasis to `recipient_type` (inferred from Notes/Context and Email):
 - If `engineer` / EM / tech lead: use a crisp lead-in like "Relevant systems I've built:" and highlight concrete architecture/performance numbers.
@@ -402,7 +402,7 @@ Bullets (always include Morgan Stanley first + 2 matched projects):
 
 I've attached my resume. Would you be open to a quick 15-minute call, or else could you connect me with the right person?
 
-**Open for: {{4-6 matching roles}} Roles**
+**Open for: {{4-6 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
 
 Best regards,
 Ramidi Chinmayee
