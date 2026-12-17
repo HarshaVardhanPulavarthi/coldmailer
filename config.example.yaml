@@ -1,0 +1,46 @@
+# Coldmailer Configuration
+
+# 1. Paste your deployed Google Apps Script Web App URL here:
+bridge_url: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
+
+# 2. Must match the secret set in Apps Script (Coldmailer -> Set Bridge Secret)
+bridge_secret: "CHANGE_ME_TO_A_RANDOM_SECRET"
+
+poll_interval_seconds: 10
+resumes_dir: "resumes"
+resumes_config_path: "resumes.yaml"
+state_db_path: "data/coldmailer.db"
+
+agy:
+  bin: "/Users/harshavardhanpulavarthi/.gemini/bin/agy"
+  # Leave empty to use your default Antigravity model, or set e.g. "flash" / "pro"
+  model: ""
+  effort: "medium"
+  timeout_seconds: 180
+  enable_web_research: true
+
+sender:
+  name: "Harsha Vardhan Pulavarthi"
+  college: "IIT Hyderabad"
+  degree: "B.Tech"
+  graduation_year: "2026"
+  phone: ""
+  linkedin: ""
+  github: ""
+  portfolio: ""
+  extra_context: "Open to fresher/new-grad roles in SDE, ML, AI, Quant, and Agentic AI."
+  signature: ""
+
+email:
+  # Set true while testing so drafts write to the Sheet without sending Gmail
+  dry_run: false
+  # Follow-ups reply in the same Gmail thread where the PDF is already attached
+  attach_resume_on_followup: false
+  max_word_count_initial: 140
+  max_word_count_followup: 90
+  # If true, any row with Company + Email and empty Status sends automatically without ticking 'Send Initial'
+  auto_process_pending_without_checkbox: false
+
+dashboard:
+  host: "127.0.0.1"
+  port: 8765

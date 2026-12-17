@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+*.db
+.DS_Store
+resumes/*.pdf
+config_chinmayee.yaml
+resumes_chinmayee.yaml
+chrome_extension/
+apps_script/ContactsDB.gs

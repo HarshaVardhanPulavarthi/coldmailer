@@ -1,0 +1,71 @@
+# Put your 10 PDF resumes inside the `resumes/` folder and update the filenames & summaries below.
+resumes:
+  - id: sde_backend
+    filename: resume_01_sde_backend.pdf
+    target_roles: [SDE, Backend, Distributed Systems, Platform]
+    summary: Core software engineering resume focused on backend APIs, databases, concurrency, and scalable services.
+    highlights:
+      - Distributed systems & backend microservices
+
+  - id: sde_fullstack
+    filename: resume_02_sde_fullstack.pdf
+    target_roles: [SDE, Full-Stack, Product Engineer, Frontend]
+    summary: Product-focused SDE resume highlighting end-to-end web apps, React/TypeScript, and backend APIs.
+    highlights:
+      - End-to-end product engineering & UI/API delivery
+
+  - id: sde_systems
+    filename: resume_03_sde_systems.pdf
+    target_roles: [Systems, C++, Low-Latency, Core SDE, Infrastructure]
+    summary: Systems programming resume focused on C++, OS/networking, performance profiling, and low-latency code.
+    highlights:
+      - C++/Linux systems & latency optimization
+
+  - id: ml_engineer
+    filename: resume_04_ml_engineer.pdf
+    target_roles: [ML, Machine Learning Engineer, Applied ML, MLOps]
+    summary: Applied ML resume covering model training, feature pipelines, evaluation, and production ML deployment.
+    highlights:
+      - End-to-end ML pipelines & PyTorch modeling
+
+  - id: ai_llm
+    filename: resume_05_ai_llm.pdf
+    target_roles: [AI, Generative AI, LLM Engineer, NLP]
+    summary: Generative AI & LLM resume highlighting fine-tuning, RAG systems, embeddings, and inference optimization.
+    highlights:
+      - LLM applications, RAG & evaluation
+
+  - id: agentic_ai
+    filename: resume_06_agentic_ai.pdf
+    target_roles: [Agentic AI, AI Agents, Applied AI, Multi-Agent Systems]
+    summary: Agentic AI resume emphasizing tool-using agents, planning loops, orchestration, and autonomous workflows.
+    highlights:
+      - Multi-agent orchestration & tool-use pipelines
+
+  - id: quant_research
+    filename: resume_07_quant_research.pdf
+    target_roles: [Quant, Quantitative Researcher, Alpha Research, Strat]
+    summary: Quantitative research resume highlighting probability, stochastic modeling, time-series, and backtesting.
+    highlights:
+      - Statistical modeling & quantitative strategy research
+
+  - id: quant_dev
+    filename: resume_08_quant_dev.pdf
+    target_roles: [Quant Dev, Quantitative Developer, Trading Systems, HFT]
+    summary: Quant developer resume focused on C++/Python trading infrastructure, market data pipelines, and execution.
+    highlights:
+      - Low-latency data pipelines & numerical computing
+
+  - id: data_science
+    filename: resume_09_data_science.pdf
+    target_roles: [Data Science, Analytics, Decision Science, Product ML]
+    summary: Data science resume focusing on experimentation, causal inference, SQL, Python, and business metrics.
+    highlights:
+      - Experimentation, forecasting & data modeling
+
+  - id: ai_research
+    filename: resume_10_ai_research.pdf
+    target_roles: [AI Research, ML Research, Deep Learning, Computer Vision]
+    summary: Research-oriented AI/ML resume emphasizing publications, novel architectures, and deep learning theory.
+    highlights:
+      - Deep learning research & benchmark evaluations
