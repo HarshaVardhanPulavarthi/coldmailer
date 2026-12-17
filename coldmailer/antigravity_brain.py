@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from .config import AgyConfig, EmailConfig, ResumeEntry, SenderConfig
@@ -472,6 +473,9 @@ def plan_followup_email(
         "required": ["body", "angle_summary"],
     }
 
+    call_window = "this week" if datetime.now().weekday() <= 2 else "next week"
+    closing_ask = f"Would you be open to a 15-minute call {call_window}, or could you point me to the right person?"
+
     prompt = f"""Write Follow-up #{followup_number} in an existing Gmail thread for this cold application.
 
 Target Company: {company}
@@ -491,9 +495,10 @@ Candidate Profile:
 {_build_sender_block(sender_cfg)}
 
 Follow-up Rules (STRICT):
-- Keep the entire follow-up under {email_cfg.max_word_count_followup} words, simple English.
-- Must ADD SOMETHING NEW (e.g., a brief relevant technical note or availability) rather than just bumping.
-- End with one small, polite ask.
+- Keep it to 1-2 crisp lines (under {email_cfg.max_word_count_followup} words), simple English.
+- Must ADD SOMETHING NEW (e.g., a brief relevant technical detail or update) rather than just bumping.
+- End the body right before the sign-off with this EXACT ask:
+  "{closing_ask}"
 - Sign off with Ramidi Chinmayee and +91 8309562809.
 - NO em dashes, NO generic praise, NO invented facts or metrics.
 """
