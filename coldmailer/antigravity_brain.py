@@ -355,10 +355,10 @@ Available Resumes (pick EXACTLY ONE `chosen_resume_id` from these):
 
 ROLES TO MATCH (unless Notes/Context specifies otherwise):
 - In the SUBJECT: keep ONLY the top 1-2 roles that best fit {company}.
-- In the "Open for" line at the end: list a BIGGER set of 4-6 matching roles that {company} hires freshers for and Chinmayee's work supports (include SDE and ML in almost every mail):
-  - Tech or product company: e.g. SDE / Backend / ML / AI Engineer / FDE / Data Engineer Roles
-  - AI startup: e.g. AI Engineer / FDE / ML / SDE / Data Scientist / Infra Roles
-  - Quant or trading firm: e.g. Quant Dev / Quant Researcher / SDE / ML / Infra Roles
+- In the "Open for" line at the end: list up to 5 matching roles that {company} hires freshers for and Chinmayee's work supports (include SDE and ML in almost every mail):
+  - Tech or product company: SDE / ML / AI Engineer / Data Engineer / Infra
+  - AI startup: AI Engineer / FDE / ML / SDE
+  - Quant or trading firm: Quant Dev / Quant Analyst / SDE
 
 Research & Accuracy Rules (CRITICAL):
 1. {research_instruction}
@@ -375,51 +375,40 @@ Examples:
 - Seeking Quant Dev/SDE (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
 (If Notes/Context explicitly asks for FT-only or 2m summer intern, adjust accordingly.)
 
-BODY (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise; adapt the transition phrasing to `recipient_type` so emails don't all look identical):
+BODY (always follow this EXACT 4-part order, 120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise):
 
 {greeting_line}
 
-{{1-2 sentences naming a specific team, product launch, or engineering problem at {company} and how they solve it, followed by a natural link to ONE concrete thing Chinmayee built (example tone: "Bloomberg's Company Financials team in Pune turns company filings into data using AI/ML, which caught my attention: I've worked with Kafka and LLMs to turn messy requests into structured, reliable actions.").}}
+1. THEIR WORK (1 line): {{1 crisp line on a specific, verified fact about {company} or the recipient's team (launch, engineering post, or product) linked to something Chinmayee built.}}
 
-I'm Chinmayee, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10% of the branch), looking for full-time or 6-month intern-to-hire opportunities at {company} starting 2027.
+2. WHO I AM & WHAT I WANT (1-2 lines): I'm Chinmayee Ramidi, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) and **Morgan Stanley** intern (May-July 2026), looking for 6-month internship now or full-time opportunities at {company} starting 2027. {{If {company} is an Indian startup (even if Notes/Context does not say so), include here that she wants to work in a fast-paced Indian startup. If {company} is Finance/Quant, mention her fascination with finance from Morgan Stanley; if new Indian GCC, mention growing with an expanding India engineering office.}}
 
-Adapt the lead-in & emphasis to `recipient_type` (inferred from Notes/Context and Email):
-- If `engineer` / EM / tech lead: use a crisp lead-in like "Relevant systems I've built:" and highlight concrete architecture/performance numbers.
-- If `founder` / CEO / CTO: use an ownership-focused lead-in like "Here's what I've shipped recently:" and emphasize speed & end-to-end impact.
-- If `recruiter` / HR / `careers mail`: use a clear lead-in like "Highlights from my background:" and emphasize role fit & 2027 availability.
+3. PROOF (always start with "Some things I've worked on:" followed by 3 short sentence bullets):
+Some things I've worked on:
+- At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting request handling from **20 minutes to 1** and **saving about 10 engineer hours a day**.
+- {{Project 1 point written naturally as a sentence in first person, keeping verified metrics & bolding key highlights}}
+- {{Project 2 point written naturally as a sentence in first person, keeping verified metrics & bolding key highlights}}
 
-Bullets (always include Morgan Stanley first + 2 matched projects):
-- At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting processing time from **20 minutes to 1** and **saving ~10 engineer hours each day**.
-- {{Project 1 point written naturally in first person ("I built..."), bolding key tech/metric phrase}}
-- {{Project 2 point written naturally in first person ("I built..." / "I used..."), bolding key tech/metric phrase}}
+4. CONVERSATION (1-2 lines): I've attached my resume. Would you be open to a 15-minute call, or else could you point me to the right person? If there's an opening that fits, I'd also appreciate an internal referral.
 
-{{1 natural sentence on WHY Chinmayee wants to work at {company} / in its space — match the company type without sounding generic:
-- Finance / Quant / Fintech: e.g. having interned at Morgan Stanley, she is fascinated by the finance space and wants to build systems there.
-- Indian startup: e.g. she enjoys the Indian startup space and wants to build in a fast-paced, high-ownership team.
-- New Indian GCCs: e.g. she wants to join and grow with an expanding India engineering office.
-- Core SDE / Infra: e.g. she wants to work on distributed systems and high-throughput backend infrastructure.
-- AI / ML / Agentic AI: e.g. she wants to build reliable, production AI/ML and agentic systems.}}
-
-I've attached my resume. Would you be open to a quick 15-minute call, or else could you connect me with the right person?
-
-**Open for: {{4-6 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
+**Open for: {{up to 5 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
 
 Best regards,
 Ramidi Chinmayee
 IIT Hyderabad '27
 {phone_num}{links_line}
 
-APPROVED PROJECT POINTS (pick the 2 that best fit {company}; keep their concrete metrics & bold key highlights):
+APPROVED PROJECT POINTS (pick the 2 that best fit {company}; adapt length to what is relevant, keep verified metrics & bold key highlights):
 - I built an **event-sourced trade ledger & P&L engine** (Kafka, PostgreSQL) with idempotent replay, boosting throughput **14.6x to ~12.7K trades/sec** with **zero duplicates** across 100K trades.
-- I built a **concurrent C++ HTTP load balancer** with TCP health checks and 503 backpressure, achieving **4.7x higher throughput (171 req/s, p99 204 ms)** via Least Connections.
-- I built an **AST-aware codebase debugging agent** combining **hybrid BM25 + vector search** with LLM tool-calling for **symbol and call-graph tracing**.
-- I built an end-to-end **YOLOv8 + FastAPI road-issue platform** that grades potholes from dashcam video, geospatially matches contractors, and generates complaint PDFs.
+- I built a **concurrent C++ HTTP load balancer** with 3 routing strategies, TCP health checks, and 503 backpressure, achieving **4.7x higher throughput (171 req/s, p99 204 ms)**.
+- I built an **AST-aware codebase debugging assistant** combining **hybrid BM25 + vector search** with an LLM tool-calling agent for **symbol and call-graph tracing**.
+- I built an end-to-end **YOLOv8 + FastAPI pothole detection platform** with severity grading, geospatial contractor matching, and a Leaflet dashboard.
 - I built a **neural-network & autograd library from scratch in NumPy** (layers, activations, SGD) with zero external ML frameworks, evaluated on Fashion-MNIST.
 - I benchmarked **TAS, CAS, and Bounded CAS C++ atomics across 1-32 threads** and built a dynamic multithreaded validator hitting a **6x speedup at 8 threads**.
 - I built an **options pricing & Greeks engine** comparing closed-form **Black-Scholes, Crank-Nicolson PDEs, and Binomial Trees** for European and American options.
-- I trained a **TensorFlow ANN surrogate** on **10,000 reactor records** and paired it with **NSGA-II** to compute a **100-point Pareto front** balancing yield and impurity.
+- I trained a **TensorFlow ANN surrogate** on **10,000 reactor records** and paired it with **NSGA-II** to compute a **100-point Pareto front** for reactor optimisation.
 
-- Tone: Write like a real IIT Hyderabad undergrad writing directly to one person. Never use robotic AI transitions like "aligns closely", "resonated with me", "I hope this finds you well", "passionate", "leverage", "synergy", "spearheaded", "delve", or em dashes.
+- Tone: Write like a real IIT Hyderabad undergrad writing directly to one person. NEVER use "quick learner", "passionate", "hardworking", "leverage", "synergy", "spearheaded", "delve", "I hope this finds you well", robotic transitions ("aligns closely", "resonated with me"), generic praise, or em dashes.
 - Bolding: Use `**...**` markdown bold markers on `**Open for: ... Roles**` AND on key scan-friendly highlights (such as **IIT Hyderabad**, **CGPA 8.6**, **Morgan Stanley intern**, and key metrics/technologies in the bullets) so the email is easy to scan and doesn't look plain — without over-bolding entire sentences. The app renders all `**...**` as bold HTML when sending (and strips `**` in the plain-text part).
 """
     data, conv_id = _run_agy_json(prompt, schema, agy_cfg)
