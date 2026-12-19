@@ -394,7 +394,7 @@ Some things I've worked on:
 **Open for: {{up to 5 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
 
 Best regards,
-Ramidi Chinmayee
+Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
 {phone_num}{links_line}
 
@@ -569,7 +569,7 @@ BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO
 5. Bold line: `**Open for: {{up to 5 roles including SDE & ML}} Roles (2027 FT or 6-month intern + conversion)**`
 6. Sign-off:
 Best regards,
-Ramidi Chinmayee
+Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
 {phone_num}{links_line}
 """
@@ -665,7 +665,7 @@ Follow-up Rules (STRICT):
 - Must ADD SOMETHING NEW (e.g., a brief relevant technical detail or update) rather than just bumping.
 - End the body right before the sign-off with this EXACT ask:
   "{closing_ask}"
-- Sign off with Ramidi Chinmayee and +91 8309562809.
+- Sign off with Ramidi Chinmayee (she/her) and +91 8309562809.
 - NO em dashes, NO generic praise, NO invented facts or metrics.
 """
     data, conv_id = _run_agy_json(prompt, schema, agy_cfg)
