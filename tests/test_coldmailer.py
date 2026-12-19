@@ -8,6 +8,7 @@ import pytest
 
 from coldmailer.antigravity_brain import (
     is_careers_or_team_note,
+    is_diversity_hiring_note,
     plan_followup_email,
     plan_initial_email,
     render_email_html,
@@ -365,6 +366,12 @@ def test_careers_note_greeting_detection() -> None:
     assert is_careers_or_team_note("careers maik") is True
     assert is_careers_or_team_note("jobs email") is True
     assert is_careers_or_team_note("Sarah Kim, Recruiter") is False
+
+
+def test_diversity_hiring_note_detection() -> None:
+    assert is_diversity_hiring_note("Anita Rao, Diversity hiring lead") is True
+    assert is_diversity_hiring_note("Women in Tech recruiting") is True
+    assert is_diversity_hiring_note("Engineering Manager") is False
 
 
 def test_engine_batch_same_company_once(tmp_path: Path) -> None:

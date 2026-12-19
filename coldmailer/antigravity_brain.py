@@ -52,6 +52,18 @@ def is_careers_or_team_note(notes: str) -> bool:
     )
 
 
+def is_diversity_hiring_note(notes: str) -> bool:
+    """Return True when Notes/Context indicates Diversity / Women-in-Tech hiring outreach."""
+    if not notes:
+        return False
+    return bool(
+        re.search(
+            r"\b(diversity(\s+hiring)?|women[\s-]+in[\s-]+tech|wit\b)\b",
+            notes.lower(),
+        )
+    )
+
+
 def _clean_text_no_emdash(text: str) -> str:
     # Enforce rule: avoid em dashes / en dashes and normalize paragraph line breaks
     cleaned = text.replace("\r\n", "\n").replace("\u2014", ", ").replace("\u2013", "-")
@@ -334,6 +346,12 @@ def plan_initial_email(
         else "\n- Do NOT include any GitHub, LinkedIn, or portfolio URLs in the email."
     )
     is_careers = is_careers_or_team_note(notes)
+    is_diversity = is_diversity_hiring_note(notes)
+    diversity_rule = (
+        f"\n- DIVERSITY HIRING ANGLE (Notes/Context specifies Diversity / Women-in-Tech hiring): In the opening / intro (parts 1-2), lead naturally with a line like: \"I saw you lead Diversity / Women in Tech hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) who interned at **Morgan Stanley** (May-July 2026), and I'd love to be considered for any upcoming 2027 Women-in-Tech hiring drives or early-career SDE / AI / ML roles.\""
+        if is_diversity
+        else ""
+    )
     greeting_rule = (
         f"4. Notes/Context indicates this is a careers/team inbox. You MUST open the greeting with `Hi {company} Team,`, set `recipient_name_known` to `true`, and do NOT flag missing recipient name."
         if is_careers
@@ -364,7 +382,7 @@ Research & Accuracy Rules (CRITICAL):
 1. {research_instruction}
 2. Use ONLY the facts provided below and verified company research. NEVER invent metrics, skills, mutual connections, or company news.
 3. If you CANNOT find a specific verified problem, launch, or engineering post from {company}: set `has_verified_company_fact` to `false`, leave `company_fact_source` empty, and add `"No specific company fact found"` to `flags`. Don't guess.
-{greeting_rule}{links_rule}
+{greeting_rule}{links_rule}{diversity_rule}
 
 SUBJECT:
 Follow this EXACT format (use 1-2 roles that best fit {company}; NO project names):
@@ -505,9 +523,10 @@ def plan_initial_email_batch(
         comp = str(it["company"])
         notes = str(it.get("notes") or "")
         is_careers = is_careers_or_team_note(notes)
+        is_diversity = is_diversity_hiring_note(notes)
         target_lines.append(
             f"- row_index={r_idx} | company={comp} | email={it['recipient_email']} | "
-            f"careers_inbox={is_careers} | notes={notes or 'None'}"
+            f"careers_inbox={is_careers} | diversity_hiring={is_diversity} | notes={notes or 'None'}"
         )
         comp_key = comp.strip().lower()
         if comp_key not in company_blocks:
@@ -546,6 +565,7 @@ Rules (apply STRICTLY to every row):
 - If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
 - If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
+- If `diversity_hiring=True`: open parts 1-2 naturally with the Diversity / Women-in-Tech hiring angle (noting they lead Diversity / Women in Tech hiring at the company, introducing Chinmayee as a final-year B.Tech student at IIT Hyderabad who interned at Morgan Stanley, and asking to be considered for 2027 Women-in-Tech hiring drives or early-career SDE / AI / ML roles).
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).{links_rule}
 
 SUBJECT:
