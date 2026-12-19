@@ -402,7 +402,7 @@ BODY (always follow this EXACT 4-part order, 120-{email_cfg.max_word_count_initi
 
 {greeting_line}
 
-1. THEIR WORK (1 line): {{1 crisp line on a specific, verified fact about {company} or the recipient's team (launch, engineering post, or product) linked to something Chinmayee built.}}
+1. THEIR WORK (1 line): {{1 crisp line on a specific, verified fact about {company} (launch, engineering post, or product) linked to something Chinmayee built. IMPORTANT: if recipient is a Recruiter/HR/General/Careers inbox, say "{company}" or "{company}'s engineering team" — NEVER say "your team" to HR/Recruiters; only use "your team" when emailing an Engineer/EM/Founder.}}
 
 2. WHO I AM & WHAT I WANT (1-2 lines): I'm Chinmayee Ramidi, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) and **Morgan Stanley** intern (May-July 2026), looking for 6-month internship now or full-time opportunities at {company} starting 2027. {{If {company} is an Indian startup (even if Notes/Context does not say so), include here that she wants to work in a fast-paced Indian startup. If {company} is Finance/Quant, mention her fascination with finance from Morgan Stanley; if new Indian GCC, mention growing with an expanding India engineering office.}}
 
@@ -571,12 +571,13 @@ Rules (apply STRICTLY to every row):
 - If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
 - If `diversity_hiring=True`: open parts 1-2 naturally with the Diversity / Women-in-Tech hiring angle (noting they lead Diversity / Women in Tech hiring at the company, introducing Chinmayee as a final-year B.Tech student at IIT Hyderabad who interned at Morgan Stanley, and asking to be considered for 2027 Women-in-Tech hiring drives or early-career SDE / AI / ML roles).
-- If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).{links_rule}
+- If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
+- For Recruiter/HR/General/Careers recipients, refer to `<Company>` or `<Company>'s engineering team` (NEVER say "your team" to HR/Recruiters).{links_rule}
 
 SUBJECT:
 Seeking {{1-2 roles}} (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
 
-BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/generic praise):
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise):
 1. Their work (1 line): verified launch/engineering post/product linked to something Chinmayee built.
 2. Who I am & what I want (1-2 lines): Chinmayee Ramidi, **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** intern (May-July 2026), 6-month internship now or full-time 2027 (if Indian startup, mention wanting a fast-paced Indian startup).
 3. Proof ("Some things I've worked on:"):
