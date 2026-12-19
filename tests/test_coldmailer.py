@@ -363,7 +363,7 @@ def test_render_email_html_and_strip_bold() -> None:
     assert "<li>" in rendered or "<li " in rendered
     assert "<strong>Open for: AI Engineer / FDE Roles</strong>" in rendered
     assert 'href="https://www.linkedin.com/in/chinmayee-ramidi"' in rendered
-    assert "#0A66C2" in rendered
+    assert "LinkedIn: <a href=" in rendered
 
 
 def test_careers_note_greeting_detection() -> None:

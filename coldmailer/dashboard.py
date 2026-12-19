@@ -43,7 +43,7 @@ def _render_dashboard_html(
         )
         body_preview_html = re.sub(
             r"LinkedIn:\s*(https?://[^\s<]+)",
-            r'<a href="\1" target="_blank" style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#0A66C2;color:#fff;border-radius:3px;font-weight:700;font-size:11px;text-decoration:none;">in</a>',
+            r'LinkedIn: <a href="\1" target="_blank" style="color:#93c5fd;">\1</a>',
             body_preview_html,
         )
         btn_draft = (
