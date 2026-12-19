@@ -41,6 +41,11 @@ def _render_dashboard_html(
             r"<strong>\1</strong>",
             html.escape(str(r.get("Last Email Body") or "")),
         )
+        body_preview_html = re.sub(
+            r"LinkedIn:\s*(https?://[^\s<]+)",
+            r'<a href="\1" target="_blank" style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#0A66C2;color:#fff;border-radius:3px;font-weight:700;font-size:11px;text-decoration:none;">in</a>',
+            body_preview_html,
+        )
         btn_draft = (
             f'<form method="post" action="/action/queue_initial" style="display:inline">'
             f'<input type="hidden" name="row_index" value="{idx}">'

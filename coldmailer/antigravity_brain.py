@@ -87,6 +87,15 @@ def render_email_html(text: str) -> str:
     ]
 
     def _fmt_inline(raw: str) -> str:
+        li_match = re.match(r"^\s*LinkedIn:\s*(https?://\S+)\s*$", raw)
+        if li_match:
+            url = html.escape(li_match.group(1), quote=True)
+            return (
+                f'<a href="{url}" target="_blank" rel="noopener noreferrer" title="LinkedIn" '
+                'style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;'
+                'background-color:#0A66C2;color:#ffffff;border-radius:3px;font-weight:700;font-size:11px;'
+                'text-decoration:none;font-family:Arial,Helvetica,sans-serif;vertical-align:middle;">in</a>'
+            )
         escaped = html.escape(raw)
         return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
 

@@ -353,12 +353,17 @@ def test_engine_approval_and_flagging(tmp_path: Path) -> None:
 
 
 def test_render_email_html_and_strip_bold() -> None:
-    raw = "Hi Alex,\n\n- Bullet one\n\n**Open for: AI Engineer / FDE Roles**"
-    assert strip_markdown_bold(raw) == "Hi Alex,\n\n- Bullet one\n\nOpen for: AI Engineer / FDE Roles"
+    raw = "Hi Alex,\n\n- Bullet one\n\n**Open for: AI Engineer / FDE Roles**\n\nLinkedIn: https://www.linkedin.com/in/chinmayee-ramidi"
+    assert strip_markdown_bold(raw) == (
+        "Hi Alex,\n\n- Bullet one\n\nOpen for: AI Engineer / FDE Roles\n\n"
+        "LinkedIn: https://www.linkedin.com/in/chinmayee-ramidi"
+    )
     rendered = render_email_html(raw)
     assert "<ul>" in rendered or "<ul " in rendered
     assert "<li>" in rendered or "<li " in rendered
     assert "<strong>Open for: AI Engineer / FDE Roles</strong>" in rendered
+    assert 'href="https://www.linkedin.com/in/chinmayee-ramidi"' in rendered
+    assert "#0A66C2" in rendered
 
 
 def test_careers_note_greeting_detection() -> None:
