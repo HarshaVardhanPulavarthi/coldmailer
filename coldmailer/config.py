@@ -43,6 +43,7 @@ class EmailConfig:
     require_approval_before_send: bool = False
     require_verified_company_fact: bool = True
     require_known_recipient_name: bool = False
+    batch_size: int = 1
 
 
 @dataclass
@@ -154,6 +155,7 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
             require_known_recipient_name=bool(
                 email_raw.get("require_known_recipient_name", False)
             ),
+            batch_size=max(1, int(email_raw.get("batch_size", 1))),
         ),
         dashboard=DashboardConfig(
             host=str(dash_raw.get("host") or "127.0.0.1"),

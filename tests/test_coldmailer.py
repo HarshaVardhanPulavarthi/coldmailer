@@ -367,6 +367,73 @@ def test_careers_note_greeting_detection() -> None:
     assert is_careers_or_team_note("Sarah Kim, Recruiter") is False
 
 
+def test_engine_batch_same_company_once(tmp_path: Path) -> None:
+    resumes = _make_sample_resumes(tmp_path)
+    (tmp_path / "resumes.yaml").write_text(
+        "\n".join(
+            [
+                "resumes:",
+                *[
+                    f"  - id: {r.id}\n    filename: {r.filename}\n    target_roles: {r.target_roles}\n    summary: {r.summary}"
+                    for r in resumes
+                ],
+            ]
+        ),
+        encoding="utf-8",
+    )
+    cfg = AppConfig(
+        bridge_url="https://script.google.com/macros/s/demo/exec",
+        bridge_secret="sec",
+        resumes_dir=tmp_path / "resumes",
+        resumes_config_path=tmp_path / "resumes.yaml",
+        state_db_path=tmp_path / "data" / "batch.db",
+        sender=SenderConfig(name="Ramidi Chinmayee"),
+        email=EmailConfig(
+            require_approval_before_send=True,
+            require_verified_company_fact=True,
+            require_known_recipient_name=True,
+            batch_size=5,
+        ),
+    )
+
+    with patch("coldmailer.engine.SheetsBridgeClient") as MockBridge, patch(
+        "coldmailer.engine.prefetch_company_context", return_value="- [Stripe](https://stripe.dev)"
+    ) as mock_prefetch, patch(
+        "coldmailer.engine.plan_initial_email_batch"
+    ) as mock_batch:
+        bridge = MockBridge.return_value
+        bridge.get_rows.return_value = [
+            {"rowIndex": 2, "Company Name": "Stripe", "Email": "a@stripe.com", "Notes / Context": "Alice, Recruiter", "Send Initial": True, "Status": "Queued"},
+            {"rowIndex": 3, "Company Name": "Stripe", "Email": "b@stripe.com", "Notes / Context": "Bob, EM", "Send Initial": True, "Status": "Queued"},
+            {"rowIndex": 4, "Company Name": "Stripe", "Email": "c@stripe.com", "Notes / Context": "Carol, Staff SDE", "Send Initial": True, "Status": "Queued"},
+        ]
+        mock_batch.return_value = {
+            r_idx: MagicMock(
+                likely_roles=["SDE", "ML"],
+                chosen_role="SDE",
+                chosen_resume_id="sde_backend",
+                reasoning="Stripe fit",
+                subject="Seeking SDE (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern",
+                body=f"Hi person {r_idx}...",
+                conversation_id="c-batch",
+                company_fact_source="https://stripe.dev",
+                company_fact_summary="Stripe Ledger.",
+                recipient_type="engineer",
+                has_verified_company_fact=True,
+                recipient_name_known=True,
+                flags=[],
+            )
+            for r_idx in (2, 3, 4)
+        }
+
+        engine = ColdmailerEngine(cfg)
+        stats = engine.process_once()
+
+        assert stats == {"checked": 3, "drafted": 3, "initial_sent": 0, "followup_sent": 0, "errors": 0}
+        mock_prefetch.assert_called_once_with("Stripe")
+        mock_batch.assert_called_once()
+
+
 def test_company_research_cache_roundtrip(tmp_path: Path) -> None:
     from coldmailer.storage import StateStore
 

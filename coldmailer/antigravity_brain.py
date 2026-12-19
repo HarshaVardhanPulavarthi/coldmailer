@@ -437,6 +437,178 @@ APPROVED PROJECT POINTS (pick the 2 that best fit {company}; adapt length to wha
     )
 
 
+def plan_initial_email_batch(
+    *,
+    items: list[dict[str, Any]],
+    resumes: list[ResumeEntry],
+    sender_cfg: SenderConfig,
+    email_cfg: EmailConfig,
+    agy_cfg: AgyConfig,
+) -> dict[int, InitialEmailPlan]:
+    """Draft multiple initial emails in one `agy` call to amortize the ~11K base harness."""
+    resume_ids = [r.id for r in resumes]
+    item_schema = {
+        "type": "object",
+        "properties": {
+            "row_index": {"type": "integer"},
+            "likely_roles": {"type": "array", "items": {"type": "string"}},
+            "chosen_role": {"type": "string"},
+            "chosen_resume_id": {"type": "string", "enum": resume_ids},
+            "recipient_type": {"type": "string", "enum": ["recruiter", "engineer", "founder", "general"]},
+            "recipient_name_known": {"type": "boolean"},
+            "has_verified_company_fact": {"type": "boolean"},
+            "company_fact_source": {"type": "string"},
+            "company_fact_summary": {"type": "string"},
+            "flags": {"type": "array", "items": {"type": "string"}},
+            "reasoning": {"type": "string"},
+            "subject": {"type": "string"},
+            "body": {"type": "string"},
+        },
+        "required": [
+            "row_index",
+            "likely_roles",
+            "chosen_role",
+            "chosen_resume_id",
+            "recipient_type",
+            "recipient_name_known",
+            "has_verified_company_fact",
+            "company_fact_source",
+            "company_fact_summary",
+            "flags",
+            "reasoning",
+            "subject",
+            "body",
+        ],
+    }
+    schema = {
+        "type": "object",
+        "properties": {"drafts": {"type": "array", "items": item_schema}},
+        "required": ["drafts"],
+    }
+
+    phone_num = sender_cfg.phone or "+91 8309562809"
+    links_parts = []
+    if sender_cfg.github:
+        links_parts.append(f"GitHub: {sender_cfg.github}")
+    if sender_cfg.linkedin:
+        links_parts.append(f"LinkedIn: {sender_cfg.linkedin}")
+    links_line = f"\n{' | '.join(links_parts)}" if links_parts else ""
+    links_rule = "" if links_parts else "\n- Do NOT include any GitHub, LinkedIn, or portfolio URLs."
+
+    # Deduplicate company research blocks when multiple recipients belong to the same company
+    company_blocks: dict[str, str] = {}
+    target_lines: list[str] = []
+    item_by_row: dict[int, dict[str, Any]] = {}
+    for it in items:
+        r_idx = int(it["row_index"])
+        item_by_row[r_idx] = it
+        comp = str(it["company"])
+        notes = str(it.get("notes") or "")
+        is_careers = is_careers_or_team_note(notes)
+        target_lines.append(
+            f"- row_index={r_idx} | company={comp} | email={it['recipient_email']} | "
+            f"careers_inbox={is_careers} | notes={notes or 'None'}"
+        )
+        comp_key = comp.strip().lower()
+        if comp_key not in company_blocks:
+            cached = it.get("cached_company")
+            prefetched = it.get("prefetched_web_context") or ""
+            if cached:
+                company_blocks[comp_key] = (
+                    f"[{comp}] CACHED VERIFIED FACT (do not web search):\n"
+                    f"  roles={', '.join(cached.get('likely_roles') or [])}\n"
+                    f"  fact={cached.get('fact_summary')}\n"
+                    f"  source={cached.get('fact_source')}"
+                )
+            elif prefetched:
+                company_blocks[comp_key] = f"[{comp}] VERIFIED WEB SNIPPETS:\n{prefetched}"
+            else:
+                company_blocks[comp_key] = (
+                    f"[{comp}] No pre-fetched snippets; set has_verified_company_fact=false unless verified."
+                )
+
+    prompt = f"""Write {len(items)} distinct, personalized cold emails from Chinmayee for the target rows below (one draft per row_index).
+
+Candidate Profile:
+{_build_sender_block(sender_cfg)}
+
+Available Resumes (pick EXACTLY ONE `chosen_resume_id` per row):
+{_build_resumes_block(resumes)}
+
+Company Research Context:
+{chr(10).join(company_blocks.values())}
+
+Target Rows:
+{chr(10).join(target_lines)}
+
+Rules (apply STRICTLY to every row):
+- Use ONLY verified facts from the Company Research Context above and Chinmayee's profile/projects below. Never invent metrics or facts.
+- If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
+- If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
+- If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
+- If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).{links_rule}
+
+SUBJECT:
+Seeking {{1-2 roles}} (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
+
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/generic praise):
+1. Their work (1 line): verified launch/engineering post/product linked to something Chinmayee built.
+2. Who I am & what I want (1-2 lines): Chinmayee Ramidi, **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** intern (May-July 2026), 6-month internship now or full-time 2027 (if Indian startup, mention wanting a fast-paced Indian startup).
+3. Proof ("Some things I've worked on:"):
+   - At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting request handling from **20 minutes to 1** and **saving about 10 engineer hours a day**.
+   - 2 best-fit project sentences from:
+     * Event-sourced trade ledger & P&L engine (Kafka, PostgreSQL), ~12.7K trades/sec (14.6x speedup, zero duplicates across 100K trades)
+     * Concurrent C++ HTTP load balancer (3 routing strategies, health checks, 503 backpressure, 171 req/s, p99 204 ms)
+     * AST-aware codebase debugging assistant (hybrid BM25 + vector search, LLM tool-calling for symbol/call-graph tracing)
+     * YOLOv8 + FastAPI pothole detection platform (severity grading, geospatial matching, Leaflet dashboard)
+     * ML library from scratch in NumPy (autograd neural network, Fashion-MNIST)
+     * TAS, CAS & Bounded CAS C++ lock benchmarks (1-32 threads, 6x speedup at 8 threads)
+     * Options pricing & Greeks engine (Black-Scholes, Crank-Nicolson PDEs, Binomial Trees)
+     * TensorFlow ANN surrogate + NSGA-II reactor optimisation (10,000 records, 100-point Pareto front)
+4. Conversation: "I've attached my resume. Would you be open to a 15-minute call, or else could you point me to the right person? If there's an opening that fits, I'd also appreciate an internal referral."
+5. Bold line: `**Open for: {{up to 5 roles including SDE & ML}} Roles (2027 FT or 6-month intern + conversion)**`
+6. Sign-off:
+Best regards,
+Ramidi Chinmayee
+IIT Hyderabad '27
+{phone_num}{links_line}
+"""
+    data, conv_id = _run_agy_json(prompt, schema, agy_cfg)
+    plans: dict[int, InitialEmailPlan] = {}
+    for d in data.get("drafts") or []:
+        r_idx = int(d["row_index"])
+        src_item = item_by_row.get(r_idx)
+        if not src_item:
+            continue
+        comp = str(src_item["company"])
+        notes = str(src_item.get("notes") or "")
+        is_careers = is_careers_or_team_note(notes)
+        body_text = _clean_text_no_emdash(str(d["body"]).strip())
+        rec_known = bool(d.get("recipient_name_known", True))
+        flags = [str(f).strip() for f in (d.get("flags") or []) if str(f).strip()]
+        if is_careers:
+            rec_known = True
+            body_text = body_text.replace("[Recipient First Name]", f"{comp} Team")
+            flags = [f for f in flags if "recipient" not in f.lower() and "name" not in f.lower()]
+        plans[r_idx] = InitialEmailPlan(
+            company=comp,
+            likely_roles=[str(x).strip() for x in (d.get("likely_roles") or []) if str(x).strip()],
+            chosen_role=str(d["chosen_role"]).strip(),
+            chosen_resume_id=str(d["chosen_resume_id"]).strip(),
+            reasoning=str(d["reasoning"]).strip(),
+            subject=_clean_text_no_emdash(str(d["subject"]).strip()),
+            body=body_text,
+            conversation_id=conv_id,
+            company_fact_source=str(d.get("company_fact_source") or "").strip(),
+            company_fact_summary=str(d.get("company_fact_summary") or "").strip(),
+            recipient_type=str(d.get("recipient_type") or "general").strip(),
+            has_verified_company_fact=bool(d.get("has_verified_company_fact", True)),
+            recipient_name_known=rec_known,
+            flags=flags,
+        )
+    return plans
+
+
 def plan_followup_email(
     *,
     company: str,
