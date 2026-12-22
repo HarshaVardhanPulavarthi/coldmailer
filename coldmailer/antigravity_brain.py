@@ -689,13 +689,12 @@ def plan_followup_email(
     if followup_number >= 2:
         followup_mode_rules = (
             f"- This is the FINAL polite closing follow-up (#{followup_number}). Write the ACTUAL email body to send (greeting, 1-2 warm zero-pressure lines, and sign-off), under {email_cfg.max_word_count_followup} words.\n"
-            f"- Close the loop gracefully so you don't clutter their inbox (e.g., \"Hi <Name>,\\n\\nThanks for your time — just closing the loop here so I don't clutter your inbox. If anything opens up for 2027 grads on your team, I'd love to stay in touch.\\n\\nBest regards,\\nRamidi Chinmayee (she/her)\\n+91 8309562809\")."
+            f"- Close the loop gracefully so you don't clutter their inbox (e.g., \"Hi <Name>,\\n\\nThanks for your time, just closing the loop here so I don't clutter your inbox. If anything opens up for 2027 grads on your team, I'd love to stay in touch.\\n\\nBest regards,\\nRamidi Chinmayee (she/her)\\n+91 8309562809\")."
         )
     else:
         followup_mode_rules = (
-            f"- Keep it to 1-2 crisp lines (under {email_cfg.max_word_count_followup} words), simple English.\n"
-            f"- Must ADD SOMETHING NEW (e.g., a brief relevant technical detail or update) rather than just bumping.\n"
-            f"- End the body right before the sign-off with this EXACT ask:\n"
+            f"- Keep it to a clean 2-line bump (under {email_cfg.max_word_count_followup} words), simple natural English. Do NOT invent any new updates, links, or metrics.\n"
+            f"- Polite bump (e.g., \"Just bumping this up in case it got buried in your inbox.\") followed by this EXACT ask:\n"
             f'  "{closing_ask}"'
         )
 
