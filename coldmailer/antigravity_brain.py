@@ -354,9 +354,10 @@ def plan_initial_email(
     is_careers = is_careers_or_team_note(notes)
     is_diversity = is_diversity_hiring_note(notes)
     diversity_rule = (
-        f"\n- DIVERSITY / DEI HIRING ADD-ON (overrides Bucket subject & opening because Notes/Context specifies Diversity / Women-in-Tech hiring):\n"
+        f"\n- DIVERSITY / DEI HIRING ADD-ON (overrides Bucket subject, length & bullets because Notes/Context specifies Diversity / Women-in-Tech hiring):\n"
         f"  Subject: `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> {company}`\n"
-        f"  Opening (parts 1-2): \"I saw you lead Women in Tech / Early Careers hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) who interned in Tech at **Morgan Stanley** (Summer '26, built MCP-based AI-agent workflows saving ~10 eng hrs/day). I'd love to be considered for any upcoming 2027 Women-in-Tech hiring drives, 6-month Spring internships, or early-career SDE / AI / ML roles at {company}.\""
+        f"  Body (MUST be UNDER 90 WORDS total, NO project bullets, 4 crisp lines):\n"
+        f"  \"Hi {{first_name}},\\n\\nI saw you lead Women in Tech / Early Careers hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (**CGPA 8.6**, top 10%) who interned in Tech at **Morgan Stanley** (Summer '26, built MCP-based AI-agent workflows saving **~10 eng hrs/day**).\\n\\nI'd love to be considered for any upcoming **2027 Women-in-Tech hiring drives**, **6-month Spring internships**, or **early-career SDE / AI roles** at {company}. My resume is attached, happy to share any extra details.\""
         if is_diversity
         else ""
     )
@@ -380,11 +381,9 @@ Available Resumes (pick EXACTLY ONE `chosen_resume_id` from these):
 {_build_resumes_block(resumes)}
 
 ROLES TO MATCH (unless Notes/Context specifies otherwise):
-- In the SUBJECT: keep ONLY the top 1-2 roles that best fit {company}.
-- In the "Open for" line at the end: list up to 5 matching roles that {company} hires freshers for and Chinmayee's work supports (include SDE and ML in almost every mail):
-  - Tech or product company: SDE / ML / AI Engineer / Data Engineer / Infra
-  - AI startup: AI Engineer / FDE / ML / SDE
-  - Quant or trading firm: Quant Dev / Quant Analyst / SDE
+- Pick the top 1-2 roles that best fit {company} (e.g. `SDE / AI Engineering`, `AI / Applied Engineering`, `Quant Dev / SDE`, `ML / SDE`) and state ONLY those in Paragraph 1.
+- Do NOT add an "Open for: 5 roles" menu at the bottom (keep it focused, not mass-mailed).
+- NEVER pitch her as a "backend specialist" or say `{company} requires backend systems` — keep framing to `SDE`, `AI Engineering`, `ML`, or `Systems` so she isn't routed into backend-framework-heavy loops.
 
 Research & Accuracy Rules (CRITICAL):
 1. {research_instruction}
@@ -400,45 +399,46 @@ SUBJECT (adapt strictly by Bucket + recipient persona; if DEI Add-on applies, us
 - Any Bucket & `recruiter`/`HR`/`general`/`careers mail`:
   `IIT Hyd + Morgan Stanley -> {company} (2027 {{top 1-2 company-specific roles}})` (e.g. `2027 Quant Dev/SDE`, `2027 AI/FDE`, `2027 ML/Data`, `2027 Infra/SDE`, `2027 SDE/AI`; if Notes/Context gives a Job ID, append `| Job ID: <id>`).
 
-COMPANY BUCKET ROUTING (classify {company} into the closest bucket and adopt its tone, lead-in, and CTA):
+COMPANY BUCKET ROUTING (classify {company} into the closest bucket and adopt its tone, lead-in, and ONE clean CTA):
 - **Bucket 1 (Indian Unicorns & Consumer/FinTech Startups: Eternal/Blinkit/Zomato, InMobi, Razorpay, CRED, Zepto, Meesho, Groww, Swiggy, PhonePe, Perfios, FinBox, Headout, Pocket FM, etc.):**
-  Tone: Punchy, high-agency, zero corporate fluff. Open with a line like: `"Skipping the fluff, been following how {company} <specific verified launch/engineering work> and I genuinely want in."` Then 1-2 lines: `'27 B.Tech student at IIT Hyderabad (8.6 CGPA, top 10%) and Morgan Stanley Summer '26 intern. I learn fast, have strong CS fundamentals, and use AI to ship real production systems, looking for 2027 FT or 6-month Spring internship roles.` Lead-in before bullets: `Receipts:`. CTA: ask for a 10-minute chat or quick tech screen {call_window} + resume attached.
-- **Bucket 2 (Pure AI / GenAI & DeepTech Startups, plus foreign companies with strong startup ethos like Anthropic, Perplexity, Cursor, ElevenLabs, Linear, Figma, Spotnana, UnifyApps, TrueFoundry, Observe.AI, etc.):**
-  Tone: Cool, AI-native builder with high-agency startup ethos (similar punchy, zero-fluff energy as Bucket 1 — e.g. `"Skipping the fluff, saw what {company} is shipping in ..."` or direct technical hook). Lead-in before bullets: `What I've built:`. CTA: ask for a quick 10-minute call or tech screen {call_window} if Q1 headcount is open (or a forward to the right person) + resume attached.
+  Tone: Punchy, high-agency, zero corporate fluff. Open with `"Skipping the fluff, been following how {company} <specific verified launch/scaling/product fact> and I genuinely want in."` Then 1-2 lines: `'27 B.Tech student at IIT Hyderabad (8.6 CGPA, top 10%) and Morgan Stanley Summer '26 intern. I learn fast, have strong CS fundamentals, and use AI to ship real production systems, looking for 2027 FT or 6-month Spring internship roles in <1-2 target roles>.` Lead-in: `Receipts:`.
+- **Bucket 2 (Pure AI / GenAI & DeepTech Startups, plus foreign companies with startup ethos like Anthropic, Perplexity, Cursor, ElevenLabs, Linear, Figma, Spotnana, UnifyApps, TrueFoundry, Observe.AI, etc.):**
+  Tone: Cool, AI-native builder with high-agency startup ethos (zero fluff). Lead-in: `What I've built:`.
 - **Bucket 3 (Global Banks, Payments & BFSI GCCs: JPMC, Goldman Sachs, Citi, BofA, Barclays, NatWest, Deutsche Bank, UBS, AmEx, Visa, Mastercard, Charles Schwab, Vanguard, Blackstone, LPL, Fidelity, BNY, Arcesium, D. E. Shaw, AlphaSense, Juniper Square, Bloomberg, Jane Street, etc.):**
-  Tone: Crisp, professional, zero slang; highlight Morgan Stanley internship + growing with an expanding India engineering/GCC office where relevant. Lead-in before bullets: `A few things I've built recently:`. CTA: mention Q1 headcount / 2027 grad or 6-month Spring internship consideration, or a quick pointer to a hiring manager.
-- **Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Harness, ThoughtSpot, SingleStore, Rubrik, Stripe, Amazon, NVIDIA, UiPath, Adobe, Salesforce, Intuit, PayPal, ServiceNow, Atlassian, Spotnana, DoorDash, Datadog, Cloudflare, etc.):**
-  Tone: Clean, engineering-first; highlight systems throughput, Kafka/C++/AI automation. Lead-in before bullets: `Recent engineering work:`. CTA: ask if hiring new grads or 6-month Spring interns for Q1 {call_window}, or pointer to the right EM.
+  Tone: Crisp, professional, zero slang; highlight Morgan Stanley internship + growing with an expanding India engineering/GCC office where relevant. Lead-in: `A few things I've built recently:`.
+- **Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Harness, ThoughtSpot, SingleStore, Rubrik, Stripe, Amazon, NVIDIA, UiPath, Adobe, Salesforce, Intuit, PayPal, ServiceNow, Atlassian, DoorDash, Datadog, Cloudflare, etc.):**
+  Tone: Clean, engineering-first; highlight systems/AI work. Lead-in: `Recent engineering work:`.
 
-BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes):
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes — unless DEI Add-On applies, which must be UNDER 90 words):
 
 {greeting_line}
 
-1. THEIR WORK + WHO I AM (1-2 crisp lines following the Bucket's tone): open with one specific, verified fact/launch/engineering post about {company} linked to something Chinmayee built, plus IIT Hyderabad ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, and 6-month Spring internship or 2027 FT role. (If Recruiter/HR/General/Careers, say "{company}" or "{company}'s engineering team", NEVER "your team".)
+1. THEIR WORK + WHO I AM (1-2 crisp lines following the Bucket's tone): open with one specific, verified fact/launch/engineering post about {company} (no "backend systems" trap), plus **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, and 6-month Spring internship or 2027 FT role in the top 1-2 roles. (If Recruiter/HR/General/Careers, say "{company}" or "{company}'s engineering team", NEVER "your team".)
 
-2. PROOF (use the Bucket's lead-in line, followed by Morgan Stanley + the 2 BEST-FIT projects for {company} from the list below — do NOT always pick the same 2 projects; match {company} and the chosen resume!):
-- **Morgan Stanley** (Summer '26 Intern): Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
-- {{Project 1 point written naturally in first person, keeping verified metrics & bolding key highlights}}
-- {{Project 2 point written naturally in first person, keeping verified metrics & bolding key highlights}}
+2. PROOF (use the Bucket's lead-in line, followed by 3 UNIFORMLY formatted `**Title:** Action...` bullets — Morgan Stanley first + 2 BEST-FIT projects for {company}):
+- **Morgan Stanley (Summer '26 Intern):** Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
+- **{{Project 1 Title}}:** {{Project 1 sentence from approved list below}}
+- **{{Project 2 Title}}:** {{Project 2 sentence from approved list below}}
 
-3. CONVERSATION (Bucket CTA + internal referral ask if an opening fits).
-
-**Open for: {{up to 5 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
+3. CONVERSATION (ONE clean, zero-friction CTA — never stack chat + tech screen + referral together):
+- If emailing an EM / Founder / VP: `"Worth a 10-minute chat {call_window}, or could you point me to the right person on your team? My resume is attached."`
+- If emailing a Recruiter / HR / Careers inbox: `"Are you hiring 2027 grads or 6-month Spring interns for this team, or could you point me to the right recruiter? My resume is attached."`
+- Only if `Notes / Context` indicates a peer (SDE-1 / SDE-2): ask if they'd be open to referring her.
 
 Best regards,
 Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
 {phone_num}{links_line}
 
-APPROVED PROJECT POINTS (pick the 2 that best fit {company}; adapt length to what is relevant, keep verified metrics & bold key highlights):
-- I built an **event-sourced trade ledger & P&L engine** (Kafka, PostgreSQL) with idempotent replay, boosting throughput **14.6x to ~12.7K trades/sec** with **zero duplicates** across 100K trades.
-- I built a **concurrent C++ HTTP load balancer** with 3 routing strategies, TCP health checks, and 503 backpressure, achieving **4.7x higher throughput (171 req/s, p99 204 ms)**.
-- I built an **AST-aware codebase debugging assistant** combining **hybrid BM25 + vector search** with an LLM tool-calling agent for **symbol and call-graph tracing**.
-- I built an end-to-end **YOLOv8 + FastAPI pothole detection platform** with severity grading, geospatial contractor matching, and a Leaflet dashboard.
-- I built a **neural-network & autograd library from scratch in NumPy** (layers, activations, SGD) with zero external ML frameworks, evaluated on Fashion-MNIST.
-- I benchmarked **TAS, CAS, and Bounded CAS C++ atomics across 1-32 threads** and built a dynamic multithreaded validator hitting a **6x speedup at 8 threads**.
-- I built an **options pricing & Greeks engine** comparing closed-form **Black-Scholes, Crank-Nicolson PDEs, and Binomial Trees** for European and American options.
-- I trained a **TensorFlow ANN surrogate** on **10,000 reactor records** and paired it with **NSGA-II** to compute a **100-point Pareto front** for reactor optimisation.
+APPROVED PROJECT POINTS (pick the 2 that best fit {company}; keep this exact `**Title:** ...` format):
+- **Trade Ledger & P&L Engine:** Built an event-sourced Kafka & PostgreSQL system with idempotent replay, boosting throughput **14.6x to ~12.7K trades/sec** with **zero duplicates** across 100K trades.
+- **C++ HTTP Load Balancer:** Built a concurrent load balancer with 3 routing strategies, TCP health checks, and 503 backpressure, achieving **4.7x higher throughput (171 req/s, p99 204 ms)**.
+- **Codebase Debugging Agent:** Built an AST-aware debugging tool combining **hybrid BM25 + vector search** with LLM tool-calling for **symbol and call-graph tracing**.
+- **Road Issue Intelligence Platform:** Built an end-to-end **YOLOv8 + FastAPI** pothole detection platform with severity grading, geospatial contractor matching, and a Leaflet dashboard.
+- **NumPy ML & Autograd Library:** Built a neural-network and autograd library from scratch in NumPy (layers, activations, SGD) with zero external ML frameworks, evaluated on Fashion-MNIST.
+- **C++ Lock & Concurrency Benchmarks:** Benchmarked **TAS, CAS, and Bounded CAS atomics across 1-32 threads** and built a dynamic multithreaded validator hitting a **6x speedup at 8 threads**.
+- **Options Pricing & Greeks Engine:** Built a pricing engine comparing closed-form **Black-Scholes, Crank-Nicolson PDEs, and Binomial Trees** for European and American options.
+- **ANN + NSGA-II Reactor Optimiser:** Trained a **TensorFlow ANN surrogate** on **10,000 reactor records** and paired it with **NSGA-II** to compute a **100-point Pareto front**.
 
 - Tone: Write like a real IIT Hyderabad undergrad writing directly to one person. NEVER use "quick learner", "passionate", "hardworking", "leverage", "synergy", "spearheaded", "delve", "I hope this finds you well", robotic transitions ("aligns closely", "resonated with me"), generic praise, or em dashes.
 - Bolding: Use `**...**` markdown bold markers on `**Open for: ... Roles**` AND on key scan-friendly highlights (such as **IIT Hyderabad**, **CGPA 8.6**, **Morgan Stanley intern**, and key metrics/technologies in the bullets) so the email is easy to scan and doesn't look plain — without over-bolding entire sentences. The app renders all `**...**` as bold HTML when sending (and strips `**` in the plain-text part).
@@ -580,7 +580,8 @@ Rules (apply STRICTLY to every row):
 - If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
 - If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
-- If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and open with their Women in Tech / Early Careers role + Morgan Stanley (~10 eng hrs/day) + 2027 WiT drives / 6m Spring intern / SDE & AI roles.
+- If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and write a SHORT UNDER-90-WORD 4-line note (NO project bullets; just IIT Hyderabad 8.6 CGPA + Morgan Stanley Summer '26 ~10 eng hrs/day + 2027 WiT drives / 6m Spring intern / early-career SDE & AI roles).
+- Do NOT add an "Open for: 5 roles" menu at the end, and NEVER say "<Company> requires backend systems" (keep framing to SDE, AI Engineering, ML, or Systems).
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
 - For Recruiter/HR/General/Careers recipients, refer to `<Company>` or `<Company>'s engineering team` (NEVER say "your team" to HR/Recruiters).{links_rule}
 
@@ -595,22 +596,23 @@ COMPANY BUCKETS (classify each company into its closest bucket):
 - Bucket 3 (Global Banks, Payments & BFSI GCCs: JPMC, GS, Citi, Barclays, AmEx, Visa, Mastercard, Fidelity, D. E. Shaw, Bloomberg, etc.): crisp & formal, lead-in `A few things I've built recently:`, ask for Q1 headcount consideration or pointer to hiring manager.
 - Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Rubrik, Stripe, Amazon, NVIDIA, Datadog, Cloudflare, Spotnana, etc.): engineering-first, lead-in `Recent engineering work:`, ask if hiring new grads / 6m Spring interns for Q1 {call_window} or pointer to EM.
 
-BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise, avoid putting down other freshers):
-1. Their work + Who I am (1-2 lines in Bucket tone): verified launch/engineering post/product linked to Chinmayee's work + **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, 6-month Spring internship or 2027 FT role.
-2. Proof (Bucket lead-in):
-   - **Morgan Stanley** (Summer '26 Intern): Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
-   - 2 BEST-FIT project sentences for THAT company & resume (do NOT repeat the same 2 for every company):
-     * Event-sourced trade ledger & P&L engine (Kafka, PostgreSQL), ~12.7K trades/sec (14.6x speedup, zero duplicates across 100K trades)
-     * Concurrent C++ HTTP load balancer (3 routing strategies, health checks, 503 backpressure, 171 req/s, p99 204 ms)
-     * AST-aware codebase debugging assistant (hybrid BM25 + vector search, LLM tool-calling for symbol/call-graph tracing)
-     * YOLOv8 + FastAPI pothole detection platform (severity grading, geospatial matching, Leaflet dashboard)
-     * ML library from scratch in NumPy (autograd neural network, Fashion-MNIST)
-     * TAS, CAS & Bounded CAS C++ lock benchmarks (1-32 threads, 6x speedup at 8 threads)
-     * Options pricing & Greeks engine (Black-Scholes, Crank-Nicolson PDEs, Binomial Trees)
-     * TensorFlow ANN surrogate + NSGA-II reactor optimisation (10,000 records, 100-point Pareto front)
-3. Conversation: Bucket CTA + internal referral ask if an opening fits.
-4. Bold line: `**Open for: {{up to 5 roles including SDE & ML}} Roles (2027 FT or 6-month intern + conversion)**`
-5. Sign-off:
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise; DEI rows under 90 words with no project bullets):
+1. Their work + Who I am (1-2 lines in Bucket tone): verified launch/post/product linked to Chinmayee's work + **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, 6-month Spring internship or 2027 FT in top 1-2 roles.
+2. Proof (Bucket lead-in, uniform `**Title:** ...` format on all 3 bullets):
+   - **Morgan Stanley (Summer '26 Intern):** Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
+   - 2 BEST-FIT project bullets for THAT company & resume (do NOT repeat the same 2 for every company):
+     * **Trade Ledger & P&L Engine:** Built an event-sourced Kafka & PostgreSQL system with idempotent replay, boosting throughput **14.6x to ~12.7K trades/sec** with **zero duplicates** across 100K trades.
+     * **C++ HTTP Load Balancer:** Built a concurrent load balancer with 3 routing strategies, health checks, and 503 backpressure (**4.7x throughput, 171 req/s, p99 204 ms**).
+     * **Codebase Debugging Agent:** Built an AST-aware tool combining **hybrid BM25 + vector search** with LLM tool-calling for **symbol and call-graph tracing**.
+     * **Road Issue Intelligence Platform:** Built an end-to-end **YOLOv8 + FastAPI** pothole detection platform with severity grading, geospatial matching, and a Leaflet dashboard.
+     * **NumPy ML & Autograd Library:** Built a neural-network & autograd library from scratch in NumPy (Fashion-MNIST).
+     * **C++ Lock & Concurrency Benchmarks:** Benchmarked **TAS, CAS & Bounded CAS atomics across 1-32 threads** (**6x speedup at 8 threads**).
+     * **Options Pricing & Greeks Engine:** Built a pricing engine comparing **Black-Scholes, Crank-Nicolson PDEs, and Binomial Trees**.
+     * **ANN + NSGA-II Reactor Optimiser:** Trained a **TensorFlow ANN surrogate** on **10,000 records** + **NSGA-II** for a **100-point Pareto front**.
+3. Conversation (ONE clean CTA — never stack chat + tech screen + referral):
+   - EM/Founder: "Worth a 10-minute chat {call_window}, or could you point me to the right person on your team? My resume is attached."
+   - Recruiter/HR: "Are you hiring 2027 grads or 6-month Spring interns for this team, or could you point me to the right recruiter? My resume is attached."
+4. Sign-off:
 Best regards,
 Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
