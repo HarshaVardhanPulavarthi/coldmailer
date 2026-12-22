@@ -357,7 +357,7 @@ def plan_initial_email(
         f"\n- DIVERSITY / DEI HIRING ADD-ON (overrides Bucket subject, length & bullets because Notes/Context specifies Diversity / Women-in-Tech hiring):\n"
         f"  Subject: `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> {company}`\n"
         f"  Body (MUST be UNDER 90 WORDS total, NO project bullets, 4 crisp lines):\n"
-        f"  \"Hi {{first_name}},\\n\\nI saw you lead Women in Tech / Early Careers hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (**CGPA 8.6**, top 10%) who interned in Tech at **Morgan Stanley** (Summer '26, built MCP-based AI-agent workflows saving **~10 eng hrs/day**).\\n\\nI'd love to be considered for any upcoming **2027 Women-in-Tech hiring drives**, **6-month Spring internships**, or **early-career SDE / AI roles** at {company}. My resume is attached, happy to share any extra details.\""
+        f"  \"Hi {{first_name}},\\n\\nI saw you lead Women in Tech / Early Careers hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (**CGPA 8.6**, top 10%) who interned in Tech at **Morgan Stanley** (Summer '26, built MCP-based AI-agent workflows saving **~10 eng hrs/day**).\\n\\nWould love to be considered for any upcoming **2027 Women-in-Tech hiring drives**, **6-month Spring internships**, or **early-career SDE / AI roles** at {company}, my resume is attached.\""
         if is_diversity
         else ""
     )
@@ -413,7 +413,7 @@ BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple natural Eng
 
 {greeting_line}
 
-1. THEIR WORK + WHO I AM (1-2 crisp lines following the Bucket's tone): open with one specific, verified fact/launch/engineering post about {company} (no "backend systems" trap), plus **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, and 6-month Spring internship or 2027 FT role in the top 1-2 roles. (If Recruiter/HR/General/Careers, say "{company}" or "{company}'s engineering team", NEVER "your team".)
+1. THEIR WORK + WHO I AM (1-2 crisp lines following the Bucket's tone): open with one specific, verified fact/launch/engineering post about {company} (no "backend systems" trap), plus **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, and 6-month Spring internship or 2027 FT role in the top 1-2 roles. (NEVER say "your team" when referencing a company blog post or project unless Notes/Context explicitly confirms the recipient works on that exact team; say "{company}" or "{company}'s engineering team" instead.)
 
 2. PROOF (use the Bucket's lead-in line, followed by 3 UNIFORMLY formatted `**Title:** Action...` bullets — Morgan Stanley first + 2 BEST-FIT projects for {company}):
 - **Morgan Stanley (Summer '26 Intern):** Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
@@ -580,10 +580,10 @@ Rules (apply STRICTLY to every row):
 - If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
 - If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
-- If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and write a SHORT UNDER-90-WORD 4-line note (NO project bullets; just IIT Hyderabad 8.6 CGPA + Morgan Stanley Summer '26 ~10 eng hrs/day + 2027 WiT drives / 6m Spring intern / early-career SDE & AI roles).
+- If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and write a SHORT UNDER-90-WORD 4-line note (NO project bullets; just IIT Hyderabad 8.6 CGPA + Morgan Stanley Summer '26 ~10 eng hrs/day + end with `"Would love to be considered for any upcoming 2027 WiT drives or early-career openings, my resume is attached."`).
 - Do NOT add an "Open for: 5 roles" menu at the end, and NEVER say "<Company> requires backend systems" (keep framing to SDE, AI Engineering, ML, or Systems).
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
-- For Recruiter/HR/General/Careers recipients, refer to `<Company>` or `<Company>'s engineering team` (NEVER say "your team" to HR/Recruiters).{links_rule}
+- NEVER say "your team" when referencing a company blog post or project unless `notes` explicitly confirms they work on that exact team; say `<Company>` or `<Company>'s engineering team` instead.{links_rule}
 
 SUBJECT (by Bucket + recipient persona, unless `diversity_hiring=True`):
 - Bucket 2 (Pure AI/GenAI startup) & `engineer`/`founder`: `built MCP agents at Morgan Stanley -> <Company>`
