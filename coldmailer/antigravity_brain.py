@@ -350,10 +350,13 @@ def plan_initial_email(
         if links_parts
         else "\n- Do NOT include any GitHub, LinkedIn, or portfolio URLs in the email."
     )
+    call_window = "this week" if datetime.now().weekday() <= 2 else "next week"
     is_careers = is_careers_or_team_note(notes)
     is_diversity = is_diversity_hiring_note(notes)
     diversity_rule = (
-        f"\n- DIVERSITY HIRING ANGLE (Notes/Context specifies Diversity / Women-in-Tech hiring): In the opening / intro (parts 1-2), lead naturally with a line like: \"I saw you lead Diversity / Women in Tech hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) who interned at **Morgan Stanley** (May-July 2026), and I'd love to be considered for any upcoming 2027 Women-in-Tech hiring drives or early-career SDE / AI / ML roles.\""
+        f"\n- DIVERSITY / DEI HIRING ADD-ON (overrides Bucket subject & opening because Notes/Context specifies Diversity / Women-in-Tech hiring):\n"
+        f"  Subject: `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> {company}`\n"
+        f"  Opening (parts 1-2): \"I saw you lead Women in Tech / Early Careers hiring at {company}. I'm a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) who interned in Tech at **Morgan Stanley** (Summer '26, built MCP-based AI-agent workflows saving ~10 eng hrs/day). I'd love to be considered for any upcoming 2027 Women-in-Tech hiring drives, 6-month Spring internships, or early-career SDE / AI / ML roles at {company}.\""
         if is_diversity
         else ""
     )
@@ -389,33 +392,36 @@ Research & Accuracy Rules (CRITICAL):
 3. If you CANNOT find a specific verified problem, launch, or engineering post from {company}: set `has_verified_company_fact` to `false`, leave `company_fact_source` empty, and add `"No specific company fact found"` to `flags`. Don't guess.
 {greeting_rule}{links_rule}{diversity_rule}
 
-SUBJECT (adapt strictly by recipient persona):
-- If `engineer` / Engineering Manager / `founder` / CEO / CTO:
-  IIT Hyd + Morgan Stanley -> {company}
-- If `recruiter` / HR / `general` / `careers mail`:
-  IIT Hyd + Morgan Stanley -> {company} (2027 {{top 1-2 company-specific roles}})
-  Pick the roles that genuinely best fit {company} and the chosen resume (do NOT default to SDE/AI every time). Examples:
-  - IIT Hyd + Morgan Stanley -> {company} (2027 Quant Dev/SDE)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 AI/FDE)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 ML/Data)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 Infra/SDE)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 SDE/ML)
+SUBJECT (adapt strictly by Bucket + recipient persona; if DEI Add-on applies, use the DEI subject above):
+- Bucket 2 (Pure AI / GenAI & DeepTech Startups) & `engineer`/`founder`:
+  `built MCP agents at Morgan Stanley -> {company}`
+- All other Buckets & `engineer`/`founder`/`VP`:
+  `IIT Hyd + Morgan Stanley -> {company}`
+- Any Bucket & `recruiter`/`HR`/`general`/`careers mail`:
+  `IIT Hyd + Morgan Stanley -> {company} (2027 {{top 1-2 company-specific roles}})` (e.g. `2027 Quant Dev/SDE`, `2027 AI/FDE`, `2027 ML/Data`, `2027 Infra/SDE`, `2027 SDE/AI`; if Notes/Context gives a Job ID, append `| Job ID: <id>`).
 
-BODY (always follow this EXACT 4-part order, 120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise):
+COMPANY BUCKET ROUTING (classify {company} into the closest bucket and adopt its tone, lead-in, and CTA):
+- **Bucket 1 (Indian Unicorns & Consumer/FinTech Startups: Eternal/Blinkit/Zomato, InMobi, Razorpay, CRED, Zepto, Meesho, Groww, Swiggy, PhonePe, Perfios, FinBox, Headout, Pocket FM, etc.):**
+  Tone: Punchy, high-agency, zero corporate fluff. Lead with `{company}`'s product/engineering hook and note she learns fast, has strong CS fundamentals, and uses AI to ship real production systems (avoid putting down other freshers/vibe-coders). Lead-in before bullets: `Receipts:`. CTA: ask for a 10-minute chat or quick tech screen {call_window} + resume attached.
+- **Bucket 2 (Pure AI / GenAI & DeepTech Startups: UnifyApps, ElevenLabs, Typeface AI, Observe.AI, Prodigal, Level AI, TrueFoundry, Simplismart, Atomicwork, Abnormal AI, SiMa.ai, Anthropic, Perplexity, Cursor, etc.):**
+  Tone: AI-native builder focused on production agentic workflows, retrieval, and systems. Lead-in before bullets: `What I've built:`. CTA: ask for a quick 10-minute call or tech screen {call_window} if Q1 headcount is open + resume attached.
+- **Bucket 3 (Global Banks, Payments & BFSI GCCs: JPMC, Goldman Sachs, Citi, BofA, Barclays, NatWest, Deutsche Bank, UBS, AmEx, Visa, Mastercard, Charles Schwab, Vanguard, Blackstone, LPL, Fidelity, BNY, Arcesium, D. E. Shaw, AlphaSense, Juniper Square, Bloomberg, Jane Street, etc.):**
+  Tone: Crisp, professional, zero slang; highlight Morgan Stanley internship + growing with an expanding India engineering/GCC office where relevant. Lead-in before bullets: `A few things I've built recently:`. CTA: mention Q1 headcount / 2027 grad or 6-month Spring internship consideration, or a quick pointer to a hiring manager.
+- **Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Harness, ThoughtSpot, SingleStore, Rubrik, Stripe, Amazon, NVIDIA, UiPath, Adobe, Salesforce, Intuit, PayPal, ServiceNow, Atlassian, Spotnana, DoorDash, Datadog, Cloudflare, etc.):**
+  Tone: Clean, engineering-first; highlight systems throughput, Kafka/C++/AI automation. Lead-in before bullets: `Recent engineering work:`. CTA: ask if hiring new grads or 6-month Spring interns for Q1 {call_window}, or pointer to the right EM.
+
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes):
 
 {greeting_line}
 
-1. THEIR WORK (1 line): {{1 crisp line on a specific, verified fact about {company} (launch, engineering post, or product) linked to something Chinmayee built. IMPORTANT: if recipient is a Recruiter/HR/General/Careers inbox, say "{company}" or "{company}'s engineering team" — NEVER say "your team" to HR/Recruiters; only use "your team" when emailing an Engineer/EM/Founder.}}
+1. THEIR WORK + WHO I AM (1-2 crisp lines following the Bucket's tone): open with one specific, verified fact/launch/engineering post about {company} linked to something Chinmayee built, plus IIT Hyderabad ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, and 6-month Spring internship or 2027 FT role. (If Recruiter/HR/General/Careers, say "{company}" or "{company}'s engineering team", NEVER "your team".)
 
-2. WHO I AM & WHAT I WANT (1-2 lines): I'm Chinmayee Ramidi, a final-year B.Tech student at **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%) and **Morgan Stanley** intern (May-July 2026), looking for 6-month internship now or full-time opportunities at {company} starting 2027. {{If {company} is an Indian startup (even if Notes/Context does not say so), include here that she wants to work in a fast-paced Indian startup. If {company} is Finance/Quant, mention her fascination with finance from Morgan Stanley; if new Indian GCC, mention growing with an expanding India engineering office.}}
+2. PROOF (use the Bucket's lead-in line, followed by Morgan Stanley + the 2 BEST-FIT projects for {company} from the list below — do NOT always pick the same 2 projects; match {company} and the chosen resume!):
+- **Morgan Stanley** (Summer '26 Intern): Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
+- {{Project 1 point written naturally in first person, keeping verified metrics & bolding key highlights}}
+- {{Project 2 point written naturally in first person, keeping verified metrics & bolding key highlights}}
 
-3. PROOF (always start with "Some things I've worked on:" followed by 3 short sentence bullets):
-Some things I've worked on:
-- At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting request handling from **20 minutes to 1** and **saving about 10 engineer hours a day**.
-- {{Project 1 point written naturally as a sentence in first person, keeping verified metrics & bolding key highlights}}
-- {{Project 2 point written naturally as a sentence in first person, keeping verified metrics & bolding key highlights}}
-
-4. CONVERSATION (1-2 lines): I've attached my resume. Would you be open to a 15-minute call, or else could you point me to the right person? If there's an opening that fits, I'd also appreciate an internal referral.
+3. CONVERSATION (Bucket CTA + internal referral ask if an opening fits).
 
 **Open for: {{up to 5 matching roles}} Roles (2027 FT or 6-month intern + conversion)**
 
@@ -554,6 +560,7 @@ def plan_initial_email_batch(
                     f"[{comp}] No pre-fetched snippets; set has_verified_company_fact=false unless verified."
                 )
 
+    call_window = "this week" if datetime.now().weekday() <= 2 else "next week"
     prompt = f"""Write {len(items)} distinct, personalized cold emails from Chinmayee for the target rows below (one draft per row_index).
 
 Candidate Profile:
@@ -573,20 +580,26 @@ Rules (apply STRICTLY to every row):
 - If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
 - If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
-- If `diversity_hiring=True`: open parts 1-2 naturally with the Diversity / Women-in-Tech hiring angle (noting they lead Diversity / Women in Tech hiring at the company, introducing Chinmayee as a final-year B.Tech student at IIT Hyderabad who interned at Morgan Stanley, and asking to be considered for 2027 Women-in-Tech hiring drives or early-career SDE / AI / ML roles).
+- If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and open with their Women in Tech / Early Careers role + Morgan Stanley (~10 eng hrs/day) + 2027 WiT drives / 6m Spring intern / SDE & AI roles.
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
 - For Recruiter/HR/General/Careers recipients, refer to `<Company>` or `<Company>'s engineering team` (NEVER say "your team" to HR/Recruiters).{links_rule}
 
-SUBJECT (adapt strictly by recipient persona):
-- If `engineer` / Engineering Manager / `founder`: `IIT Hyd + Morgan Stanley -> <Company>`
-- If `recruiter` / HR / `general` / `careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <top 1-2 roles matching that company & resume, e.g. Quant Dev/SDE, AI/FDE, ML/Data, Infra/SDE — don't default to SDE/AI>)`
+SUBJECT (by Bucket + recipient persona, unless `diversity_hiring=True`):
+- Bucket 2 (Pure AI/GenAI startup) & `engineer`/`founder`: `built MCP agents at Morgan Stanley -> <Company>`
+- All other Buckets & `engineer`/`founder`/`VP`: `IIT Hyd + Morgan Stanley -> <Company>`
+- Any Bucket & `recruiter`/`HR`/`general`/`careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <top 1-2 company-specific roles, e.g. Quant Dev/SDE, AI/FDE, ML/Data, Infra/SDE>)` (append `| Job ID: <id>` if in notes)
 
-BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise):
-1. Their work (1 line): verified launch/engineering post/product linked to something Chinmayee built.
-2. Who I am & what I want (1-2 lines): Chinmayee Ramidi, **IIT Hyderabad** (Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** intern (May-July 2026), 6-month internship now or full-time 2027 (if Indian startup, mention wanting a fast-paced Indian startup).
-3. Proof ("Some things I've worked on:"):
-   - At **Morgan Stanley** (May-July 2026), I built **AI-agent workflows with MCP** to automate Kafka access requests with human approval, cutting request handling from **20 minutes to 1** and **saving about 10 engineer hours a day**.
-   - 2 best-fit project sentences from:
+COMPANY BUCKETS (classify each company into its closest bucket):
+- Bucket 1 (Indian Unicorns & Consumer/FinTech Startups: Blinkit/Eternal, InMobi, Razorpay, CRED, Zepto, Meesho, Groww, Swiggy, PhonePe, Pocket FM, etc.): punchy, high-agency, lead-in `Receipts:`, ask for 10-min chat or tech screen {call_window}.
+- Bucket 2 (Pure AI/GenAI & DeepTech Startups: UnifyApps, ElevenLabs, Observe.AI, TrueFoundry, Anthropic, Perplexity, Cursor, etc.): AI-native builder, lead-in `What I've built:`, ask for 10-min call or tech screen {call_window} for Q1 headcount.
+- Bucket 3 (Global Banks, Payments & BFSI GCCs: JPMC, GS, Citi, Barclays, AmEx, Visa, Mastercard, Fidelity, D. E. Shaw, Bloomberg, etc.): crisp & formal, lead-in `A few things I've built recently:`, ask for Q1 headcount consideration or pointer to hiring manager.
+- Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Rubrik, Stripe, Amazon, NVIDIA, Datadog, Cloudflare, Spotnana, etc.): engineering-first, lead-in `Recent engineering work:`, ask if hiring new grads / 6m Spring interns for Q1 {call_window} or pointer to EM.
+
+BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise, avoid putting down other freshers):
+1. Their work + Who I am (1-2 lines in Bucket tone): verified launch/engineering post/product linked to Chinmayee's work + **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, 6-month Spring internship or 2027 FT role.
+2. Proof (Bucket lead-in):
+   - **Morgan Stanley** (Summer '26 Intern): Built **MCP-based AI-agent workflows** with human-in-the-loop approval to automate Kafka access requests, cutting turnaround from **20 minutes to 1** and **saving ~10 eng hrs/day**.
+   - 2 BEST-FIT project sentences for THAT company & resume (do NOT repeat the same 2 for every company):
      * Event-sourced trade ledger & P&L engine (Kafka, PostgreSQL), ~12.7K trades/sec (14.6x speedup, zero duplicates across 100K trades)
      * Concurrent C++ HTTP load balancer (3 routing strategies, health checks, 503 backpressure, 171 req/s, p99 204 ms)
      * AST-aware codebase debugging assistant (hybrid BM25 + vector search, LLM tool-calling for symbol/call-graph tracing)
@@ -595,9 +608,9 @@ BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO
      * TAS, CAS & Bounded CAS C++ lock benchmarks (1-32 threads, 6x speedup at 8 threads)
      * Options pricing & Greeks engine (Black-Scholes, Crank-Nicolson PDEs, Binomial Trees)
      * TensorFlow ANN surrogate + NSGA-II reactor optimisation (10,000 records, 100-point Pareto front)
-4. Conversation: "I've attached my resume. Would you be open to a 15-minute call, or else could you point me to the right person? If there's an opening that fits, I'd also appreciate an internal referral."
-5. Bold line: `**Open for: {{up to 5 roles including SDE & ML}} Roles (2027 FT or 6-month intern + conversion)**`
-6. Sign-off:
+3. Conversation: Bucket CTA + internal referral ask if an opening fits.
+4. Bold line: `**Open for: {{up to 5 roles including SDE & ML}} Roles (2027 FT or 6-month intern + conversion)**`
+5. Sign-off:
 Best regards,
 Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
