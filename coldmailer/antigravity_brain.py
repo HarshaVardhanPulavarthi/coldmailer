@@ -46,7 +46,7 @@ def is_careers_or_team_note(notes: str) -> bool:
         return False
     return bool(
         re.search(
-            r"\b(careers?\b|jobs?\s*(mail|email|id)?|team\s*(mail|email|id)?|generic\s*(mail|email)?|no\s*name\b)",
+            r"\b(careers?\s*(mail|maik|email|inbox|address|id)?|jobs?\s*(mail|maik|email|inbox|address)|team\s*(mail|maik|email|inbox|address)|generic\s*(mail|email)|no\s*name)\b",
             notes.lower(),
         )
     )

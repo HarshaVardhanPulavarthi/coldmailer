@@ -381,7 +381,7 @@ def test_diversity_hiring_note_detection() -> None:
 
 
 def test_derive_greeting_prevents_batch_bleed() -> None:
-    assert derive_greeting_and_name_known("Confluent", "priya.nair@confluent.io", "Priya Nair, University Recruiter") == ("Hi Priya,", True)
+    assert derive_greeting_and_name_known("Confluent", "priya.nair@confluent.io", "Priya Nair, University Recruiter. Live Job ID: REQ-4821") == ("Hi Priya,", True)
     assert derive_greeting_and_name_known("Stripe", "india-grad@stripe.com", "careers mail") == ("Hi Stripe Team,", True)
     assert derive_greeting_and_name_known("ClickHouse", "hiring@clickhouse.com", "Engineering hiring contact") == ("Hi [Recipient First Name],", False)
 
