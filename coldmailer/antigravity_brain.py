@@ -64,6 +64,40 @@ def is_diversity_hiring_note(notes: str) -> bool:
     )
 
 
+_GENERIC_EMAIL_PREFIXES = {
+    "careers", "career", "jobs", "job", "hiring", "hr", "talent", "recruiting",
+    "recruitment", "grad", "grads", "india-grad", "newgrad", "info", "hello",
+    "team", "support", "admin", "contact", "apply", "campus", "university",
+}
+
+
+def derive_greeting_and_name_known(
+    company: str, recipient_email: str, notes: str
+) -> tuple[str, bool]:
+    """Deterministically compute the exact greeting in Python to prevent batch bleed."""
+    if is_careers_or_team_note(notes):
+        return f"Hi {company} Team,", True
+
+    clean_notes = (notes or "").strip()
+    if clean_notes:
+        head = re.split(r"[,|\-–(]", clean_notes, maxsplit=1)[0].strip()
+        words = head.split()
+        if 1 <= len(words) <= 3 and all(re.match(r"^[A-Za-z][A-Za-z'.-]*$", w) for w in words):
+            first = words[0]
+            if first.lower() not in _GENERIC_EMAIL_PREFIXES and first.lower() not in {
+                "engineering", "diversity", "women", "technical", "university", "campus", "referral", "lead"
+            }:
+                return f"Hi {first},", True
+
+    local = (recipient_email or "").split("@")[0].strip().lower()
+    if local and local not in _GENERIC_EMAIL_PREFIXES:
+        parts = [p for p in re.split(r"[._-]+", local) if p.isalpha() and len(p) >= 2]
+        if len(parts) >= 2 and parts[0] not in _GENERIC_EMAIL_PREFIXES:
+            return f"Hi {parts[0].capitalize()},", True
+
+    return "Hi [Recipient First Name],", False
+
+
 def _clean_text_no_emdash(text: str) -> str:
     # Enforce rule: avoid em dashes / en dashes and normalize paragraph line breaks
     cleaned = re.sub(r"\s*\u2014\s*", ", ", text.replace("\r\n", "\n")).replace("\u2013", "-")
@@ -383,7 +417,7 @@ Available Resumes (pick EXACTLY ONE `chosen_resume_id` from these):
 ROLES TO MATCH (unless Notes/Context specifies otherwise):
 - Pick the top 1-2 roles that best fit {company} (e.g. `SDE / AI Engineering`, `AI / Applied Engineering`, `Quant Dev / SDE`, `ML / SDE`) and state ONLY those in Paragraph 1.
 - Do NOT add an "Open for: 5 roles" menu at the bottom (keep it focused, not mass-mailed).
-- NEVER pitch her as a "backend specialist" or say `{company} requires backend systems` — keep framing to `SDE`, `AI Engineering`, `ML`, or `Systems` so she isn't routed into backend-framework-heavy loops.
+- NEVER use the word "backend" or "Backend" anywhere in the subject or body (always use `SDE`, `AI`, `ML`, `Data`, or `Systems` instead).
 
 Research & Accuracy Rules (CRITICAL):
 1. {research_instruction}
@@ -422,7 +456,7 @@ BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple natural Eng
 
 3. CONVERSATION (ONE clean, zero-friction CTA — never stack chat + tech screen + referral together):
 - If emailing an EM / Founder / VP: `"Worth a 10-minute chat {call_window}, or could you point me to the right person on your team? My resume is attached."`
-- If emailing a Recruiter / HR / Careers inbox: `"Are you hiring 2027 grads or 6-month Spring interns for this team, or could you point me to the right recruiter? My resume is attached."`
+- If emailing a Recruiter / HR / Careers inbox: `"Are you hiring 2027 grads or 6-month Spring interns at {company}, or could you point me to the right recruiter? My resume is attached."`
 - Only if `Notes / Context` indicates a peer (SDE-1 / SDE-2): ask if they'd be open to referring her.
 
 Best regards,
@@ -538,8 +572,14 @@ def plan_initial_email_batch(
         notes = str(it.get("notes") or "")
         is_careers = is_careers_or_team_note(notes)
         is_diversity = is_diversity_hiring_note(notes)
+        req_greeting, derived_name_ok = derive_greeting_and_name_known(
+            comp, str(it["recipient_email"]), notes
+        )
+        it["_req_greeting"] = req_greeting
+        it["_derived_name_ok"] = derived_name_ok
         target_lines.append(
             f"- row_index={r_idx} | company={comp} | email={it['recipient_email']} | "
+            f"required_greeting=\"{req_greeting}\" | recipient_name_known={derived_name_ok} | "
             f"careers_inbox={is_careers} | diversity_hiring={is_diversity} | notes={notes or 'None'}"
         )
         comp_key = comp.strip().lower()
@@ -577,11 +617,11 @@ Target Rows:
 
 Rules (apply STRICTLY to every row):
 - Use ONLY verified facts from the Company Research Context above and Chinmayee's profile/projects below. Never invent metrics or facts.
-- If `careers_inbox=True`: greet with `Hi <Company> Team,` and set `recipient_name_known=true`.
-- If `careers_inbox=False` and no recipient first name is in notes/email: set `recipient_name_known=false`, add `"Recipient name missing"` to `flags`, and use `[Recipient First Name]`.
+- ALWAYS start each row's `body` with the exact `required_greeting` given for that `row_index` (and copy its `recipient_name_known` boolean verbatim — NEVER bleed a greeting from another row).
+- If `recipient_name_known=False`, add `"Recipient name missing"` to `flags`.
 - If no verified company fact exists for a company: set `has_verified_company_fact=false` and add `"No specific company fact found"` to `flags`.
 - If `diversity_hiring=True`: use DEI Add-On subject `2027 WiT / Early Careers | IIT Hyd + Morgan Stanley -> <Company>` and write a SHORT UNDER-90-WORD 4-line note (NO project bullets; just IIT Hyderabad 8.6 CGPA + Morgan Stanley Summer '26 ~10 eng hrs/day + end with `"Would love to be considered for any upcoming 2027 WiT drives or early-career openings, my resume is attached."`).
-- Do NOT add an "Open for: 5 roles" menu at the end, and NEVER say "<Company> requires backend systems" (keep framing to SDE, AI Engineering, ML, or Systems).
+- Do NOT add an "Open for: 5 roles" menu at the end, and NEVER use the word "backend" or "Backend" anywhere in the subject or body (always use `SDE`, `AI`, `ML`, `Data`, or `Systems` instead).
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
 - NEVER say "your team" when referencing a company blog post or project unless `notes` explicitly confirms they work on that exact team; say `<Company>'s work` or `your company's` instead.{links_rule}
 
@@ -611,8 +651,9 @@ BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO
      * **ANN + NSGA-II Reactor Optimiser:** Trained a **TensorFlow ANN surrogate** on **10,000 records** + **NSGA-II** for a **100-point Pareto front**.
 3. Conversation (ONE clean CTA — never stack chat + tech screen + referral):
    - EM/Founder: "Worth a 10-minute chat {call_window}, or could you point me to the right person on your team? My resume is attached."
-   - Recruiter/HR: "Are you hiring 2027 grads or 6-month Spring interns for this team, or could you point me to the right recruiter? My resume is attached."
-4. Sign-off:
+   - Recruiter/HR: "Are you hiring 2027 grads or 6-month Spring interns at <Company>, or could you point me to the right recruiter? My resume is attached."
+4. Bolding: Use `**...**` markdown bold markers on key scan-friendly highlights in EVERY row (such as **IIT Hyderabad**, **CGPA 8.6**, **Morgan Stanley**, project titles, and key metrics/technologies in the bullets) without over-bolding entire sentences.
+5. Sign-off:
 Best regards,
 Ramidi Chinmayee (she/her)
 IIT Hyderabad '27
@@ -629,9 +670,16 @@ IIT Hyderabad '27
         notes = str(src_item.get("notes") or "")
         is_careers = is_careers_or_team_note(notes)
         body_text = _clean_text_no_emdash(str(d["body"]).strip())
-        rec_known = bool(d.get("recipient_name_known", True))
+        req_greeting = str(src_item.get("_req_greeting") or "")
+        derived_name_ok = bool(src_item.get("_derived_name_ok", True))
+        rec_known = bool(d.get("recipient_name_known", derived_name_ok))
         flags = [str(f).strip() for f in (d.get("flags") or []) if str(f).strip()]
-        if is_careers:
+        if req_greeting:
+            body_text = re.sub(r"^Hi\s+[^\n,]+,", req_greeting, body_text, count=1)
+        if derived_name_ok:
+            rec_known = True
+            flags = [f for f in flags if "recipient" not in f.lower() and "name" not in f.lower()]
+        elif is_careers:
             rec_known = True
             body_text = body_text.replace("[Recipient First Name]", f"{comp} Team")
             flags = [f for f in flags if "recipient" not in f.lower() and "name" not in f.lower()]

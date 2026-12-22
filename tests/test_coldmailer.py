@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from coldmailer.antigravity_brain import (
+    derive_greeting_and_name_known,
     is_careers_or_team_note,
     is_diversity_hiring_note,
     plan_followup_email,
@@ -377,6 +378,12 @@ def test_diversity_hiring_note_detection() -> None:
     assert is_diversity_hiring_note("Anita Rao, Diversity hiring lead") is True
     assert is_diversity_hiring_note("Women in Tech recruiting") is True
     assert is_diversity_hiring_note("Engineering Manager") is False
+
+
+def test_derive_greeting_prevents_batch_bleed() -> None:
+    assert derive_greeting_and_name_known("Confluent", "priya.nair@confluent.io", "Priya Nair, University Recruiter") == ("Hi Priya,", True)
+    assert derive_greeting_and_name_known("Stripe", "india-grad@stripe.com", "careers mail") == ("Hi Stripe Team,", True)
+    assert derive_greeting_and_name_known("ClickHouse", "hiring@clickhouse.com", "Engineering hiring contact") == ("Hi [Recipient First Name],", False)
 
 
 def test_engine_batch_same_company_once(tmp_path: Path) -> None:
