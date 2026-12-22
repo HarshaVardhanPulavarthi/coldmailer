@@ -667,6 +667,18 @@ def plan_followup_email(
 
     call_window = "this week" if datetime.now().weekday() <= 2 else "next week"
     closing_ask = f"Would you be open to a 15-minute call {call_window}, or could you point me to the right person?"
+    if followup_number >= 2:
+        followup_mode_rules = (
+            f"- This is the FINAL polite closing follow-up (#{followup_number}). Keep it to 1-2 warm, zero-pressure lines (under {email_cfg.max_word_count_followup} words).\n"
+            f"- Close the loop gracefully so you don't clutter their inbox (e.g., thank them for their time, note you'd love to stay in touch if anything opens up for 2027 grads on their team, and leave the door open without pushing for a call)."
+        )
+    else:
+        followup_mode_rules = (
+            f"- Keep it to 1-2 crisp lines (under {email_cfg.max_word_count_followup} words), simple English.\n"
+            f"- Must ADD SOMETHING NEW (e.g., a brief relevant technical detail or update) rather than just bumping.\n"
+            f"- End the body right before the sign-off with this EXACT ask:\n"
+            f'  "{closing_ask}"'
+        )
 
     prompt = f"""Write Follow-up #{followup_number} in an existing Gmail thread for this cold application.
 
@@ -687,10 +699,7 @@ Candidate Profile:
 {_build_sender_block(sender_cfg)}
 
 Follow-up Rules (STRICT):
-- Keep it to 1-2 crisp lines (under {email_cfg.max_word_count_followup} words), simple English.
-- Must ADD SOMETHING NEW (e.g., a brief relevant technical detail or update) rather than just bumping.
-- End the body right before the sign-off with this EXACT ask:
-  "{closing_ask}"
+{followup_mode_rules}
 - Sign off with Ramidi Chinmayee (she/her) and +91 8309562809.
 - NO em dashes, NO generic praise, NO invented facts or metrics.
 """
