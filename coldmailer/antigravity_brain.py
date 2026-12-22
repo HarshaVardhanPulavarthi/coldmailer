@@ -83,7 +83,7 @@ def render_email_html(text: str) -> str:
     """Convert plain-text email with '- ' bullets and **bold** spans into clean Gmail HTML."""
     lines = text.replace("\r\n", "\n").split("\n")
     html_parts: list[str] = [
-        '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #222222;">'
+        '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif; font-size: 14.5px; line-height: 1.55; color: #1f2937;">'
     ]
 
     def _fmt_inline(raw: str) -> str:
@@ -91,7 +91,7 @@ def render_email_html(text: str) -> str:
         if li_match:
             url = html.escape(li_match.group(1), quote=True)
             label = html.escape(li_match.group(1))
-            return f'LinkedIn: <a href="{url}" target="_blank" rel="noopener noreferrer">{label}</a>'
+            return f'LinkedIn: <a href="{url}" target="_blank" rel="noopener noreferrer" style="color: #0A66C2; text-decoration: none;">{label}</a>'
         escaped = html.escape(raw)
         return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
 
@@ -121,7 +121,7 @@ def render_email_html(text: str) -> str:
             if not in_list:
                 html_parts.append('<ul style="margin: 0 0 12px 0; padding-left: 20px;">')
                 in_list = True
-            html_parts.append(f'<li style="margin: 0 0 4px 0;">{_fmt_inline(stripped[2:].strip())}</li>')
+            html_parts.append(f'<li style="margin: 0 0 6px 0;">{_fmt_inline(stripped[2:].strip())}</li>')
         else:
             _close_list()
             para_lines.append(line)
