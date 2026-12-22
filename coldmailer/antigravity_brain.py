@@ -293,7 +293,7 @@ def plan_initial_email(
             },
             "subject": {
                 "type": "string",
-                "description": "Exact format: 'Seeking <1-2 roles> (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern' (e.g., 'Seeking SDE/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern'). No project names.",
+                "description": "For engineer/founder: 'IIT Hyd + Morgan Stanley -> <Company>'. For recruiter/general: 'IIT Hyd + Morgan Stanley -> <Company> (2027 <1-2 roles>)' (e.g. 'IIT Hyd + Morgan Stanley -> Stripe (2027 SDE/AI)').",
             },
             "body": {
                 "type": "string",
@@ -389,14 +389,15 @@ Research & Accuracy Rules (CRITICAL):
 3. If you CANNOT find a specific verified problem, launch, or engineering post from {company}: set `has_verified_company_fact` to `false`, leave `company_fact_source` empty, and add `"No specific company fact found"` to `flags`. Don't guess.
 {greeting_rule}{links_rule}{diversity_rule}
 
-SUBJECT:
-Follow this EXACT format (use 1-2 roles that best fit {company}; NO project names):
-Seeking {{1-2 roles}} (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
-Examples:
-- Seeking SDE/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
-- Seeking AI/ML (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
-- Seeking Quant Dev/SDE (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
-(If Notes/Context explicitly asks for FT-only or 2m summer intern, adjust accordingly.)
+SUBJECT (adapt strictly by recipient persona):
+- If `engineer` / Engineering Manager / `founder` / CEO / CTO:
+  IIT Hyd + Morgan Stanley -> {company}
+- If `recruiter` / HR / `general` / `careers mail`:
+  IIT Hyd + Morgan Stanley -> {company} (2027 {{1-2 roles}})
+  Examples:
+  - IIT Hyd + Morgan Stanley -> {company} (2027 SDE/AI)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 ML/SDE)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 Quant/SDE)
 
 BODY (always follow this EXACT 4-part order, 120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise):
 
@@ -574,8 +575,9 @@ Rules (apply STRICTLY to every row):
 - If multiple rows are at the same company, adapt each email's lead-in and opening angle to that specific person's role/persona (`engineer`, `founder`, `recruiter`).
 - For Recruiter/HR/General/Careers recipients, refer to `<Company>` or `<Company>'s engineering team` (NEVER say "your team" to HR/Recruiters).{links_rule}
 
-SUBJECT:
-Seeking {{1-2 roles}} (FT / 6m Intern) | IITH 2027 | Morgan Stanley Intern
+SUBJECT (adapt strictly by recipient persona):
+- If `engineer` / Engineering Manager / `founder`: `IIT Hyd + Morgan Stanley -> <Company>`
+- If `recruiter` / HR / `general` / `careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <1-2 roles>)` (e.g. `(2027 SDE/AI)`)
 
 BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise):
 1. Their work (1 line): verified launch/engineering post/product linked to something Chinmayee built.
