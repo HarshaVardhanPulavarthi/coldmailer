@@ -393,11 +393,13 @@ SUBJECT (adapt strictly by recipient persona):
 - If `engineer` / Engineering Manager / `founder` / CEO / CTO:
   IIT Hyd + Morgan Stanley -> {company}
 - If `recruiter` / HR / `general` / `careers mail`:
-  IIT Hyd + Morgan Stanley -> {company} (2027 {{1-2 roles}})
-  Examples:
-  - IIT Hyd + Morgan Stanley -> {company} (2027 SDE/AI)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 ML/SDE)
-  - IIT Hyd + Morgan Stanley -> {company} (2027 Quant/SDE)
+  IIT Hyd + Morgan Stanley -> {company} (2027 {{top 1-2 company-specific roles}})
+  Pick the roles that genuinely best fit {company} and the chosen resume (do NOT default to SDE/AI every time). Examples:
+  - IIT Hyd + Morgan Stanley -> {company} (2027 Quant Dev/SDE)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 AI/FDE)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 ML/Data)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 Infra/SDE)
+  - IIT Hyd + Morgan Stanley -> {company} (2027 SDE/ML)
 
 BODY (always follow this EXACT 4-part order, 120-{email_cfg.max_word_count_initial} words, simple natural English, NO em dashes, NO generic praise):
 
@@ -577,7 +579,7 @@ Rules (apply STRICTLY to every row):
 
 SUBJECT (adapt strictly by recipient persona):
 - If `engineer` / Engineering Manager / `founder`: `IIT Hyd + Morgan Stanley -> <Company>`
-- If `recruiter` / HR / `general` / `careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <1-2 roles>)` (e.g. `(2027 SDE/AI)`)
+- If `recruiter` / HR / `general` / `careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <top 1-2 roles matching that company & resume, e.g. Quant Dev/SDE, AI/FDE, ML/Data, Infra/SDE — don't default to SDE/AI>)`
 
 BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise):
 1. Their work (1 line): verified launch/engineering post/product linked to something Chinmayee built.
