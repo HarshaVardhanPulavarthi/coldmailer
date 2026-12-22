@@ -655,7 +655,7 @@ def plan_followup_email(
         "properties": {
             "body": {
                 "type": "string",
-                "description": f"Short plain-text follow-up reply under {email_cfg.max_word_count_followup} words, adding something new.",
+                "description": f"The exact email body text to send (greeting, 1-2 lines, sign-off), under {email_cfg.max_word_count_followup} words. NEVER write meta-commentary.",
             },
             "angle_summary": {
                 "type": "string",
@@ -669,8 +669,8 @@ def plan_followup_email(
     closing_ask = f"Would you be open to a 15-minute call {call_window}, or could you point me to the right person?"
     if followup_number >= 2:
         followup_mode_rules = (
-            f"- This is the FINAL polite closing follow-up (#{followup_number}). Keep it to 1-2 warm, zero-pressure lines (under {email_cfg.max_word_count_followup} words).\n"
-            f"- Close the loop gracefully so you don't clutter their inbox (e.g., thank them for their time, note you'd love to stay in touch if anything opens up for 2027 grads on their team, and leave the door open without pushing for a call)."
+            f"- This is the FINAL polite closing follow-up (#{followup_number}). Write the ACTUAL email body to send (greeting, 1-2 warm zero-pressure lines, and sign-off), under {email_cfg.max_word_count_followup} words.\n"
+            f"- Close the loop gracefully so you don't clutter their inbox (e.g., \"Hi <Name>,\\n\\nThanks for your time — just closing the loop here so I don't clutter your inbox. If anything opens up for 2027 grads on your team, I'd love to stay in touch.\\n\\nBest regards,\\nRamidi Chinmayee (she/her)\\n+91 8309562809\")."
         )
     else:
         followup_mode_rules = (
