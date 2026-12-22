@@ -66,7 +66,7 @@ def is_diversity_hiring_note(notes: str) -> bool:
 
 def _clean_text_no_emdash(text: str) -> str:
     # Enforce rule: avoid em dashes / en dashes and normalize paragraph line breaks
-    cleaned = text.replace("\r\n", "\n").replace("\u2014", ", ").replace("\u2013", "-")
+    cleaned = re.sub(r"\s*\u2014\s*", ", ", text.replace("\r\n", "\n")).replace("\u2013", "-")
     lines = [line.rstrip() for line in cleaned.split("\n")]
     normalized = "\n".join(lines)
     while "\n\n\n" in normalized:
@@ -297,7 +297,7 @@ def plan_initial_email(
             },
             "body": {
                 "type": "string",
-                "description": "Cold email body (120-160 words) with exact template, '**Open for: ... Roles**' bold line, no em dashes.",
+                "description": "Cold email body (120-160 words, or under 90 words for DEI) with exact template, no em dashes.",
             },
         },
         "required": [
@@ -441,7 +441,7 @@ APPROVED PROJECT POINTS (pick the 2 that best fit {company}; keep this exact `**
 - **ANN + NSGA-II Reactor Optimiser:** Trained a **TensorFlow ANN surrogate** on **10,000 reactor records** and paired it with **NSGA-II** to compute a **100-point Pareto front**.
 
 - Tone: Write like a real IIT Hyderabad undergrad writing directly to one person. NEVER use "quick learner", "passionate", "hardworking", "leverage", "synergy", "spearheaded", "delve", "I hope this finds you well", robotic transitions ("aligns closely", "resonated with me"), generic praise, or em dashes.
-- Bolding: Use `**...**` markdown bold markers on `**Open for: ... Roles**` AND on key scan-friendly highlights (such as **IIT Hyderabad**, **CGPA 8.6**, **Morgan Stanley intern**, and key metrics/technologies in the bullets) so the email is easy to scan and doesn't look plain — without over-bolding entire sentences. The app renders all `**...**` as bold HTML when sending (and strips `**` in the plain-text part).
+- Bolding: Use `**...**` markdown bold markers on key scan-friendly highlights (such as **IIT Hyderabad**, **CGPA 8.6**, **Morgan Stanley**, project titles, and key metrics/technologies in the bullets) so the email is easy to scan and doesn't look plain, without over-bolding entire sentences. The app renders all `**...**` as bold HTML when sending (and strips `**` in the plain-text part).
 """
     data, conv_id = _run_agy_json(prompt, schema, agy_cfg)
     body_text = _clean_text_no_emdash(str(data["body"]).strip())
@@ -591,10 +591,10 @@ SUBJECT (by Bucket + recipient persona, unless `diversity_hiring=True`):
 - Any Bucket & `recruiter`/`HR`/`general`/`careers_inbox=True`: `IIT Hyd + Morgan Stanley -> <Company> (2027 <top 1-2 company-specific roles, e.g. Quant Dev/SDE, AI/FDE, ML/Data, Infra/SDE>)` (append `| Job ID: <id>` if in notes)
 
 COMPANY BUCKETS (classify each company into its closest bucket):
-- Bucket 1 (Indian Unicorns & Consumer/FinTech Startups: Eternal/Blinkit/Zomato, InMobi, Razorpay, CRED, Zepto, Meesho, Groww, Swiggy, PhonePe, Pocket FM, etc.): punchy, high-agency ("Skipping the fluff, been following ... and I genuinely want in."), lead-in `Receipts:`, ask for 10-min chat or tech screen {call_window}.
-- Bucket 2 (Pure AI/GenAI startups & foreign companies with startup ethos like Anthropic, Perplexity, Cursor, ElevenLabs, Linear, Figma, Spotnana, TrueFoundry, etc.): cool, high-agency AI-native builder (zero fluff), lead-in `What I've built:`, ask for 10-min call/tech screen {call_window} or a quick forward for Q1 headcount.
+- Bucket 1 (Indian Unicorns & Consumer/FinTech Startups: Eternal/Blinkit/Zomato, InMobi, Razorpay, CRED, Zepto, Meesho, Groww, Swiggy, PhonePe, Pocket FM, etc.): punchy, high-agency ("Skipping the fluff, been following ... and I genuinely want in."), lead-in `Receipts:`, ask for a 10-min chat {call_window}.
+- Bucket 2 (Pure AI/GenAI startups & foreign companies with startup ethos like Anthropic, Perplexity, Cursor, ElevenLabs, Linear, Figma, Spotnana, TrueFoundry, etc.): cool, high-agency AI-native builder (zero fluff), lead-in `What I've built:`, ask for a 10-min call {call_window} or a quick pointer for Q1 headcount.
 - Bucket 3 (Global Banks, Payments & BFSI GCCs: JPMC, GS, Citi, Barclays, AmEx, Visa, Mastercard, Fidelity, D. E. Shaw, Bloomberg, etc.): crisp & formal, lead-in `A few things I've built recently:`, ask for Q1 headcount consideration or pointer to hiring manager.
-- Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Rubrik, Stripe, Amazon, NVIDIA, Datadog, Cloudflare, Spotnana, etc.): engineering-first, lead-in `Recent engineering work:`, ask if hiring new grads / 6m Spring interns for Q1 {call_window} or pointer to EM.
+- Bucket 4 (US B2B SaaS, Data Infra & Big Tech: Confluent, ClickHouse, Rubrik, Stripe, Amazon, NVIDIA, Datadog, Cloudflare, etc.): engineering-first, lead-in `Recent engineering work:`, ask if hiring new grads / 6m Spring interns for Q1 {call_window} or pointer to EM.
 
 BODY STRUCTURE (120-{email_cfg.max_word_count_initial} words, simple English, NO em dashes, NO "quick learner"/"passionate"/"hardworking"/"connects closely"/"aligns closely"/"resonated with"/generic praise; DEI rows under 90 words with no project bullets):
 1. Their work + Who I am (1-2 lines in Bucket tone): verified launch/post/product linked to Chinmayee's work + **IIT Hyderabad** ('27 B.Tech Computational Engineering, **CGPA 8.6**, top 10%), **Morgan Stanley** Summer '26 intern, 6-month Spring internship or 2027 FT in top 1-2 roles.
