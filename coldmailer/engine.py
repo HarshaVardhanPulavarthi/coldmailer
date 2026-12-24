@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import logging
+import random
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -57,6 +59,18 @@ class ColdmailerEngine:
         self.dry_run = cfg.email.dry_run if dry_run_override is None else dry_run_override
         self.bridge = SheetsBridgeClient(cfg.bridge_url, cfg.bridge_secret)
         self.store = StateStore(cfg.state_db_path)
+        self._sends_this_cycle = 0
+
+    def _pace_before_send(self) -> None:
+        if self.dry_run or self._sends_this_cycle <= 0:
+            return
+        lo = max(0, self.cfg.email.min_send_delay_seconds)
+        hi = max(lo, self.cfg.email.max_send_delay_seconds)
+        if hi <= 0:
+            return
+        delay = random.uniform(lo, hi)
+        logger.info("Pacing next send: sleeping %.1fs...", delay)
+        time.sleep(delay)
 
     def _find_resume(self, resumes: list[ResumeEntry], resume_id: str) -> ResumeEntry:
         for r in resumes:
@@ -115,6 +129,7 @@ class ColdmailerEngine:
 
     def process_once(self) -> dict[str, int]:
         stats = {"checked": 0, "drafted": 0, "initial_sent": 0, "followup_sent": 0, "errors": 0}
+        self._sends_this_cycle = 0
         resumes = load_resumes(self.cfg, include_pdf_excerpt=self.cfg.agy.include_pdf_excerpts)
         rows = self.bridge.get_rows()
         stats["checked"] = len(rows)
@@ -185,6 +200,7 @@ class ColdmailerEngine:
                 return True
 
             attachment_b64 = resume.read_base64()
+            self._pace_before_send()
             res = self.bridge.send_initial(
                 row_index=row_index,
                 to=recipient_email,
@@ -215,6 +231,7 @@ class ColdmailerEngine:
                 agy_conversation_id=conv_id,
             )
             logger.info("Approved initial email sent to %s (%s)", company, recipient_email)
+            self._sends_this_cycle += 1
             return True
         except Exception as exc:
             err_msg = str(exc)
@@ -322,6 +339,7 @@ class ColdmailerEngine:
             return "drafted"
 
         attachment_b64 = resume.read_base64()
+        self._pace_before_send()
         res = self.bridge.send_initial(
             row_index=row_index,
             to=recipient_email,
@@ -351,6 +369,7 @@ class ColdmailerEngine:
             agy_conversation_id=plan.conversation_id,
         )
         logger.info("Initial email sent to %s (%s) with %s", company, recipient_email, resume.filename)
+        self._sends_this_cycle += 1
         return "sent"
 
     def _record_initial_error(
@@ -584,6 +603,7 @@ class ColdmailerEngine:
                 )
                 return True
 
+            self._pace_before_send()
             res = self.bridge.send_followup(
                 row_index=row_index,
                 to=recipient_email,
@@ -614,6 +634,7 @@ class ColdmailerEngine:
                 agy_conversation_id=plan.conversation_id,
             )
             logger.info("Follow-up #%d sent to %s (%s)", next_count, company, recipient_email)
+            self._sends_this_cycle += 1
             return True
 
         except Exception as exc:

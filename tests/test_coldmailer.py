@@ -468,3 +468,61 @@ def test_company_research_cache_roundtrip(tmp_path: Path) -> None:
     assert cached is not None
     assert cached["fact_source"] == "https://stripe.dev/blog/ledger"
     assert cached["likely_roles"] == ["SDE", "ML"]
+
+
+def test_random_send_delay_between_sends(tmp_path: Path) -> None:
+    (tmp_path / "resumes").mkdir()
+    (tmp_path / "resumes" / "SDE.pdf").write_bytes(b"%PDF-1.4")
+    (tmp_path / "resumes.yaml").write_text(
+        "resumes:\n  - id: sde\n    filename: SDE.pdf\n    target_roles: [SDE]\n    summary: SDE\n",
+        encoding="utf-8",
+    )
+    cfg = AppConfig(
+        bridge_url="https://script.google.com/macros/s/demo/exec",
+        bridge_secret="sec",
+        resumes_dir=tmp_path / "resumes",
+        resumes_config_path=tmp_path / "resumes.yaml",
+        state_db_path=tmp_path / "data" / "delay.db",
+        sender=SenderConfig(name="Ramidi Chinmayee"),
+        email=EmailConfig(
+            require_approval_before_send=False,
+            min_send_delay_seconds=10,
+            max_send_delay_seconds=10,
+            batch_size=5,
+        ),
+    )
+
+    with patch("coldmailer.engine.SheetsBridgeClient") as MockBridge, patch(
+        "coldmailer.engine.time.sleep"
+    ) as mock_sleep:
+        bridge = MockBridge.return_value
+        bridge.send_initial.return_value = {"threadId": "t1", "messageId": "m1"}
+        bridge.get_rows.return_value = [
+            {
+                "rowIndex": 2,
+                "Company Name": "Stripe",
+                "Email": "a@stripe.com",
+                "Subject": "Hi",
+                "Last Email Body": "Body 1",
+                "Resume Used": "SDE.pdf (sde)",
+                "Chosen Role": "SDE",
+                "Status": "Approved",
+            },
+            {
+                "rowIndex": 3,
+                "Company Name": "Razorpay",
+                "Email": "b@razorpay.com",
+                "Subject": "Hi",
+                "Last Email Body": "Body 2",
+                "Resume Used": "SDE.pdf (sde)",
+                "Chosen Role": "SDE",
+                "Status": "Approved",
+            },
+        ]
+
+        engine = ColdmailerEngine(cfg)
+        stats = engine.process_once()
+
+        assert stats == {"checked": 2, "drafted": 0, "initial_sent": 2, "followup_sent": 0, "errors": 0}
+        assert bridge.send_initial.call_count == 2
+        mock_sleep.assert_called_once_with(10.0)
